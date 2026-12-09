@@ -99,3 +99,72 @@ insert into public.items (kind, id, data, updated_by) values
  ('unit','manut','{"id":"manut","name":"Manutenção","icon":"🔧","color":"#f59e0b","desc":"Preventiva, corretiva e preditiva","order":2}', null),
  ('unit','infra','{"id":"infra","name":"Infra","icon":"🌐","color":"#13b5a3","desc":"Rede, servidores, telefonia e acessos","order":3}', null)
 on conflict do nothing;
+
+-- =========================================================
+-- 9) Aprovação de cadastros (primeiro usuário vira administrador)
+-- =========================================================
+alter table public.profiles add column if not exists status text not null default 'pendente' check (status in ('pendente','aprovado','recusado'));
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+
+create or replace function public.is_approved() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select status = 'aprovado' from public.profiles where id = auth.uid()), false) $$;
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin and status = 'aprovado' from public.profiles where id = auth.uid()), false) $$;
+revoke execute on function public.is_approved() from public, anon;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_approved() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare first_user boolean;
+begin
+  select not exists (select 1 from public.profiles where is_admin) into first_user;
+  insert into public.profiles (id, name, email, status, is_admin)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)), new.email,
+          case when first_user then 'aprovado' else 'pendente' end, first_user)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+create or replace function public.set_user_status(p_id uuid, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Apenas administradores podem aprovar cadastros'; end if;
+  if p_status not in ('pendente','aprovado','recusado') then raise exception 'Status inválido'; end if;
+  if p_id = auth.uid() then raise exception 'Você não pode alterar o seu próprio cadastro'; end if;
+  update public.profiles set status = p_status where id = p_id;
+end $$;
+create or replace function public.set_user_admin(p_id uuid, p_admin boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Apenas administradores'; end if;
+  if p_id = auth.uid() then raise exception 'Você não pode alterar o seu próprio acesso de administrador'; end if;
+  update public.profiles set is_admin = p_admin where id = p_id and status = 'aprovado';
+end $$;
+revoke execute on function public.set_user_status(uuid,text) from public, anon;
+revoke execute on function public.set_user_admin(uuid,boolean) from public, anon;
+grant execute on function public.set_user_status(uuid,text) to authenticated;
+grant execute on function public.set_user_admin(uuid,boolean) to authenticated;
+
+drop policy if exists "perfis: logados leem" on public.profiles;
+drop policy if exists "perfis: proprio ou aprovados leem" on public.profiles;
+create policy "perfis: proprio ou aprovados leem" on public.profiles for select to authenticated
+  using (id = (select auth.uid()) or (select public.is_approved()));
+revoke update on public.profiles from authenticated;
+grant update (name) on public.profiles to authenticated;
+
+drop policy if exists "itens: logados leem"    on public.items;
+drop policy if exists "itens: logados criam"   on public.items;
+drop policy if exists "itens: logados alteram" on public.items;
+drop policy if exists "itens: logados excluem" on public.items;
+create policy "itens: aprovados leem"    on public.items for select to authenticated using ((select public.is_approved()));
+create policy "itens: aprovados criam"   on public.items for insert to authenticated with check ((select public.is_approved()));
+create policy "itens: aprovados alteram" on public.items for update to authenticated using ((select public.is_approved())) with check ((select public.is_approved()));
+create policy "itens: aprovados excluem" on public.items for delete to authenticated using ((select public.is_approved()));
+
+drop policy if exists "logs: logados leem"          on public.logs;
+drop policy if exists "logs: cada um grava como si" on public.logs;
+create policy "logs: aprovados leem"           on public.logs for select to authenticated using ((select public.is_approved()));
+create policy "logs: aprovados gravam como si" on public.logs for insert to authenticated with check (by = (select auth.uid()) and (select public.is_approved()));
