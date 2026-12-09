@@ -79,6 +79,15 @@ create policy "logs: logados leem"          on public.logs for select to authent
 create policy "logs: cada um grava como si" on public.logs for insert to authenticated with check (by = (select auth.uid()));
 -- Sem políticas de UPDATE/DELETE em logs: o log fica imutável para os usuários.
 
+-- 6b) Permissões de tabela (projetos novos não liberam acesso automático)
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+grant select, insert on public.logs to authenticated;
+revoke all on public.profiles, public.items, public.logs from anon;
+revoke execute on function public.patch_item(text,text,jsonb) from public, anon;
+grant execute on function public.patch_item(text,text,jsonb) to authenticated;
+
 -- 7) Tempo real
 alter publication supabase_realtime add table public.items;
 alter publication supabase_realtime add table public.logs;
