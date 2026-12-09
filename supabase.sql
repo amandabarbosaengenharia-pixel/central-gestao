@@ -29,6 +29,8 @@ create table if not exists public.logs (
   created_at timestamptz not null default now()
 );
 create index if not exists logs_created_at_idx on public.logs (created_at desc);
+create index if not exists logs_by_idx on public.logs (by);
+create index if not exists items_updated_by_idx on public.items (updated_by);
 
 -- 4) Atualização parcial de um item (evita que duas pessoas sobrescrevam campos diferentes)
 create or replace function public.patch_item(p_kind text, p_id text, p_patch jsonb)
@@ -47,6 +49,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
@@ -59,7 +62,7 @@ alter table public.logs     enable row level security;
 drop policy if exists "perfis: logados leem"        on public.profiles;
 drop policy if exists "perfis: cada um edita o seu" on public.profiles;
 create policy "perfis: logados leem"        on public.profiles for select to authenticated using (true);
-create policy "perfis: cada um edita o seu" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy "perfis: cada um edita o seu" on public.profiles for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 drop policy if exists "itens: logados leem"    on public.items;
 drop policy if exists "itens: logados criam"   on public.items;
@@ -73,7 +76,7 @@ create policy "itens: logados excluem" on public.items for delete to authenticat
 drop policy if exists "logs: logados leem"            on public.logs;
 drop policy if exists "logs: cada um grava como si"   on public.logs;
 create policy "logs: logados leem"          on public.logs for select to authenticated using (true);
-create policy "logs: cada um grava como si" on public.logs for insert to authenticated with check (by = auth.uid());
+create policy "logs: cada um grava como si" on public.logs for insert to authenticated with check (by = (select auth.uid()));
 -- Sem políticas de UPDATE/DELETE em logs: o log fica imutável para os usuários.
 
 -- 7) Tempo real
