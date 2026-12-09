@@ -1,0 +1,89 @@
+-- =========================================================
+-- Central de Gestão — estrutura do banco (Supabase / Postgres)
+-- Cole tudo no SQL Editor do Supabase e clique em "Run".
+-- =========================================================
+
+-- 1) Perfis (nome de cada usuário, preenchido no cadastro)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null default '',
+  email text,
+  created_at timestamptz not null default now()
+);
+
+-- 2) Itens: unidades, demandas (cards), projetos e tarefas
+create table if not exists public.items (
+  kind text not null check (kind in ('unit','card','project','task')),
+  id text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (kind, id)
+);
+
+-- 3) Logs de auditoria (só inserção: ninguém edita nem apaga pelo sistema)
+create table if not exists public.logs (
+  id text primary key,
+  by uuid not null default auth.uid() references auth.users(id),
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists logs_created_at_idx on public.logs (created_at desc);
+
+-- 4) Atualização parcial de um item (evita que duas pessoas sobrescrevam campos diferentes)
+create or replace function public.patch_item(p_kind text, p_id text, p_patch jsonb)
+returns void language sql security invoker set search_path = public as $$
+  update public.items
+     set data = data || p_patch, updated_at = now(), updated_by = auth.uid()
+   where kind = p_kind and id = p_id;
+$$;
+
+-- 5) Cria o perfil automaticamente quando alguém se cadastra
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, name, email)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)), new.email)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 6) Segurança (RLS): só usuários logados acessam
+alter table public.profiles enable row level security;
+alter table public.items    enable row level security;
+alter table public.logs     enable row level security;
+
+drop policy if exists "perfis: logados leem"        on public.profiles;
+drop policy if exists "perfis: cada um edita o seu" on public.profiles;
+create policy "perfis: logados leem"        on public.profiles for select to authenticated using (true);
+create policy "perfis: cada um edita o seu" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists "itens: logados leem"    on public.items;
+drop policy if exists "itens: logados criam"   on public.items;
+drop policy if exists "itens: logados alteram" on public.items;
+drop policy if exists "itens: logados excluem" on public.items;
+create policy "itens: logados leem"    on public.items for select to authenticated using (true);
+create policy "itens: logados criam"   on public.items for insert to authenticated with check (true);
+create policy "itens: logados alteram" on public.items for update to authenticated using (true) with check (true);
+create policy "itens: logados excluem" on public.items for delete to authenticated using (true);
+
+drop policy if exists "logs: logados leem"            on public.logs;
+drop policy if exists "logs: cada um grava como si"   on public.logs;
+create policy "logs: logados leem"          on public.logs for select to authenticated using (true);
+create policy "logs: cada um grava como si" on public.logs for insert to authenticated with check (by = auth.uid());
+-- Sem políticas de UPDATE/DELETE em logs: o log fica imutável para os usuários.
+
+-- 7) Tempo real
+alter publication supabase_realtime add table public.items;
+alter publication supabase_realtime add table public.logs;
+alter publication supabase_realtime add table public.profiles;
+
+-- 8) Unidades iniciais
+insert into public.items (kind, id, data, updated_by) values
+ ('unit','proc', '{"id":"proc","name":"Processos","icon":"⚙️","color":"#2f6fed","desc":"Padronização, POPs, melhoria contínua","order":1}', null),
+ ('unit','manut','{"id":"manut","name":"Manutenção","icon":"🔧","color":"#f59e0b","desc":"Preventiva, corretiva e preditiva","order":2}', null),
+ ('unit','infra','{"id":"infra","name":"Infra","icon":"🌐","color":"#13b5a3","desc":"Rede, servidores, telefonia e acessos","order":3}', null)
+on conflict do nothing;
