@@ -241,3 +241,35 @@ drop policy if exists "itens: leitura por acesso" on public.items;
 create policy "itens: leitura por acesso" on public.items for select to authenticated
   using (public.can_access(public.item_module(kind, id, data), 'view')
          or (kind in ('colab','shift') and public.can_access('sobreaviso', 'portaria')));
+
+-- =========================================================
+-- 12) Portaria opera o fluxo de ligações; plano de ação em registro separado ('plan')
+-- =========================================================
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('unit','card','project','task','colab','shift','call','plan'));
+create or replace function public.item_module(p_kind text, p_id text, p_data jsonb) returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when p_kind = 'unit' then p_id
+    when p_kind in ('card','project') then p_data->>'unitId'
+    when p_kind = 'task' then (select i.data->>'unitId' from public.items i where i.kind = 'project' and i.id = p_data->>'projectId')
+    when p_kind in ('colab','shift','call','plan') then 'sobreaviso'
+  end
+$$;
+drop policy if exists "itens: leitura por acesso" on public.items;
+create policy "itens: leitura por acesso" on public.items for select to authenticated
+  using (public.can_access(public.item_module(kind, id, data), 'view')
+         or (kind in ('colab','shift','call') and public.can_access('sobreaviso', 'portaria')));
+drop policy if exists "itens: criação por acesso" on public.items;
+create policy "itens: criação por acesso" on public.items for insert to authenticated
+  with check (case when kind = 'unit' then public.is_admin()
+                   else public.can_access(public.item_module(kind, id, data), 'edit')
+                        or (kind = 'call' and public.can_access('sobreaviso', 'portaria')) end);
+drop policy if exists "itens: edição por acesso" on public.items;
+create policy "itens: edição por acesso" on public.items for update to authenticated
+  using (case when kind = 'unit' then public.is_admin()
+              else public.can_access(public.item_module(kind, id, data), 'edit')
+                   or (kind = 'call' and public.can_access('sobreaviso', 'portaria')) end)
+  with check (case when kind = 'unit' then public.is_admin()
+                   else public.can_access(public.item_module(kind, id, data), 'edit')
+                        or (kind = 'call' and public.can_access('sobreaviso', 'portaria')) end);
