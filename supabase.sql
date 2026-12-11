@@ -223,3 +223,21 @@ create policy "itens: exclusão por acesso" on public.items for delete to authen
 drop policy if exists "logs: aprovados leem" on public.logs;
 create policy "logs: leitura por acesso" on public.logs for select to authenticated
   using ((select public.is_admin()) or public.can_access(data->>'unitId', 'view'));
+
+-- =========================================================
+-- 11) Nível "portaria" no Sobreaviso: lê só colaboradores e plantões
+-- =========================================================
+create or replace function public.can_access(p_module text, p_level text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((
+    select status = 'aprovado' and (
+      is_admin or (p_module is not null and case
+        when p_level = 'edit' then perms->>p_module = 'edit'
+        when p_level = 'portaria' then perms->>p_module in ('portaria','view','edit')
+        else perms->>p_module in ('view','edit') end))
+    from public.profiles where id = auth.uid()), false)
+$$;
+drop policy if exists "itens: leitura por acesso" on public.items;
+create policy "itens: leitura por acesso" on public.items for select to authenticated
+  using (public.can_access(public.item_module(kind, id, data), 'view')
+         or (kind in ('colab','shift') and public.can_access('sobreaviso', 'portaria')));
