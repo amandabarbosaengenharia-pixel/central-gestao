@@ -168,3 +168,58 @@ drop policy if exists "logs: logados leem"          on public.logs;
 drop policy if exists "logs: cada um grava como si" on public.logs;
 create policy "logs: aprovados leem"           on public.logs for select to authenticated using ((select public.is_approved()));
 create policy "logs: aprovados gravam como si" on public.logs for insert to authenticated with check (by = (select auth.uid()) and (select public.is_approved()));
+
+-- =========================================================
+-- 10) Acessos por módulo (unidades + sobreaviso) e itens do Sobreaviso
+-- =========================================================
+alter table public.profiles add column if not exists perms jsonb not null default '{}'::jsonb;
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('unit','card','project','task','colab','shift','call'));
+
+create or replace function public.can_access(p_module text, p_level text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((
+    select status = 'aprovado' and (
+      is_admin or (p_module is not null and case when p_level = 'edit' then perms->>p_module = 'edit'
+                                                  else perms->>p_module in ('view','edit') end))
+    from public.profiles where id = auth.uid()), false)
+$$;
+create or replace function public.item_module(p_kind text, p_id text, p_data jsonb) returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when p_kind = 'unit' then p_id
+    when p_kind in ('card','project') then p_data->>'unitId'
+    when p_kind = 'task' then (select i.data->>'unitId' from public.items i where i.kind = 'project' and i.id = p_data->>'projectId')
+    when p_kind in ('colab','shift','call') then 'sobreaviso'
+  end
+$$;
+create or replace function public.set_user_perms(p_id uuid, p_perms jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Apenas administradores podem definir acessos'; end if;
+  update public.profiles set perms = coalesce(p_perms, '{}'::jsonb) where id = p_id;
+end $$;
+revoke execute on function public.can_access(text,text) from public, anon;
+revoke execute on function public.item_module(text,text,jsonb) from public, anon;
+revoke execute on function public.set_user_perms(uuid,jsonb) from public, anon;
+grant execute on function public.can_access(text,text) to authenticated;
+grant execute on function public.item_module(text,text,jsonb) to authenticated;
+grant execute on function public.set_user_perms(uuid,jsonb) to authenticated;
+
+drop policy if exists "itens: aprovados leem"    on public.items;
+drop policy if exists "itens: aprovados criam"   on public.items;
+drop policy if exists "itens: aprovados alteram" on public.items;
+drop policy if exists "itens: aprovados excluem" on public.items;
+create policy "itens: leitura por acesso" on public.items for select to authenticated
+  using (public.can_access(public.item_module(kind, id, data), 'view'));
+create policy "itens: criação por acesso" on public.items for insert to authenticated
+  with check (case when kind = 'unit' then public.is_admin() else public.can_access(public.item_module(kind, id, data), 'edit') end);
+create policy "itens: edição por acesso" on public.items for update to authenticated
+  using (case when kind = 'unit' then public.is_admin() else public.can_access(public.item_module(kind, id, data), 'edit') end)
+  with check (case when kind = 'unit' then public.is_admin() else public.can_access(public.item_module(kind, id, data), 'edit') end);
+create policy "itens: exclusão por acesso" on public.items for delete to authenticated
+  using (case when kind = 'unit' then public.is_admin() else public.can_access(public.item_module(kind, id, data), 'edit') end);
+
+drop policy if exists "logs: aprovados leem" on public.logs;
+create policy "logs: leitura por acesso" on public.logs for select to authenticated
+  using ((select public.is_admin()) or public.can_access(data->>'unitId', 'view'));
