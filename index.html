@@ -1165,9 +1165,7 @@ function renderOc(id,ed,port){
   }else{
     action=`<div class="timer ok"><div class="meta">Atendida por ${esc(PAPEIS[o.atendidoPapel]||'')}</div><div>${esc(colabName(o.atendidoPor))}</div><div class="meta">às ${hms(o.atendidoEm)} · ${Math.round((o.atendidoEm-o.aberturaMs)/60000)} min após a abertura</div></div>
       <div class="callto"><b>Fluxo encerrado.</b><div class="meta">${esc(colabName(o.atendidoPor))} assumiu a ocorrência.</div></div>
-      ${port?`<div class="acts"><button class="btn pri big" onclick="go('sobreaviso')">Voltar ao início</button></div>`
-        :o.status==='encerrada'?`<div class="callto"><div class="meta">Atendimento registrado · fim em ${dtl(o.fim)}</div>${esc(o.relato||'')}</div>${ed?`<button class="btn sm" onclick="closeOcModal('${esc(o.id)}')">Editar registro do atendimento</button>`:''}`
-        :ed?`<button class="btn sm" style="justify-self:start" onclick="closeOcModal('${esc(o.id)}')">Registrar o que foi feito no atendimento (manutenção)</button>`:''}`;
+      ${port?`<div class="acts"><button class="btn pri big" onclick="go('sobreaviso')">Voltar ao início</button></div>`:''}`;
   }
   $('content').innerHTML=`${banner()}
   <div class="steps">${steps.map((s,i)=>`<div class="stp ${i<idx?'done':i===idx?'on':''}"><span>${i+1}</span>${s[1]}</div>`).join('')}</div>
@@ -1350,26 +1348,25 @@ function saRows(){
   const[m0,m1]=monthRange(SA.m);
   return colabs().map(c=>{
     const ss=shifts().filter(s=>s.colabId===c.id&&pdt(s.inicio)<m1&&pdt(s.fim)>m0);
-    const att=ocs().filter(o=>o.atendidoPor===c.id&&o.atendidoEm&&o.fim);
+    const att=ocs().filter(o=>o.atendidoPor===c.id&&o.atendidoEm);
     const hEsc=ss.reduce((a,s)=>a+ovH(pdt(s.inicio),pdt(s.fim),m0,m1),0);
-    const hAc=att.reduce((a,o)=>a+ovH(new Date(o.atendidoEm),pdt(o.fim),m0,m1),0);
     const noAns=ocs().filter(o=>(o.tentativas||[]).some(t=>t.pessoaId===c.id&&t.res==='nao')&&pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length+
       ocs().filter(o=>o.colabId===c.id&&o.atendidoPor!==c.id&&pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length;
-    return{c,n:ss.length,hEsc,hSa:Math.max(0,hEsc-hAc),nAc:att.filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length,hAc,noAns};
+    return{c,n:ss.length,hEsc,nAc:att.filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length,noAns};
   }).filter(r=>r.n||r.nAc||r.noAns);
 }
 function saResumo(){
   const R=saRows(),tot=k=>R.reduce((a,r)=>a+r[k],0);
-  return monthNav(`<button class="btn sm" onclick="saCSV()">⬇ Exportar CSV</button>`)+`<div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Colaborador</th><th>Papel</th><th style="text-align:right">Plantões</th><th style="text-align:right">Horas de escala</th><th style="text-align:right">Horas de sobreaviso</th><th style="text-align:right">Atendimentos</th><th style="text-align:right">Horas em atendimento</th><th style="text-align:right">Vezes que não atendeu</th></tr></thead><tbody>
-  ${R.map(r=>`<tr><td><div class="who">${av(r.c.name)}<b>${esc(r.c.name)}</b></div></td><td>${esc(PAPEIS[r.c.papel||'tecnico'])}</td><td style="text-align:right">${r.n}</td><td style="text-align:right">${fmtH(r.hEsc)}</td><td style="text-align:right"><b>${fmtH(r.hSa)}</b></td><td style="text-align:right">${r.nAc}</td><td style="text-align:right"><b>${fmtH(r.hAc)}</b></td><td style="text-align:right;${r.noAns?'color:var(--bad);font-weight:650':''}">${r.noAns}</td></tr>`).join('')||`<tr><td colspan="8"><div class="empty">Sem registros em ${mLabel(SA.m)}.</div></td></tr>`}
-  ${R.length?`<tr style="background:#f6f8fb;font-weight:650"><td colspan="2">Total</td><td style="text-align:right">${tot('n')}</td><td style="text-align:right">${fmtH(tot('hEsc'))}</td><td style="text-align:right">${fmtH(tot('hSa'))}</td><td style="text-align:right">${tot('nAc')}</td><td style="text-align:right">${fmtH(tot('hAc'))}</td><td style="text-align:right">${tot('noAns')}</td></tr>`:''}
+  return monthNav(`<button class="btn sm" onclick="saCSV()">⬇ Exportar CSV</button>`)+`<div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Colaborador</th><th>Papel</th><th style="text-align:right">Plantões</th><th style="text-align:right">Horas de sobreaviso</th><th style="text-align:right">Ocorrências atendidas</th><th style="text-align:right">Vezes que não atendeu</th></tr></thead><tbody>
+  ${R.map(r=>`<tr><td><div class="who">${av(r.c.name)}<b>${esc(r.c.name)}</b></div></td><td>${esc(PAPEIS[r.c.papel||'tecnico'])}</td><td style="text-align:right">${r.n}</td><td style="text-align:right"><b>${fmtH(r.hEsc)}</b></td><td style="text-align:right">${r.nAc}</td><td style="text-align:right;${r.noAns?'color:var(--bad);font-weight:650':''}">${r.noAns}</td></tr>`).join('')||`<tr><td colspan="6"><div class="empty">Sem registros em ${mLabel(SA.m)}.</div></td></tr>`}
+  ${R.length?`<tr style="background:#f6f8fb;font-weight:650"><td colspan="2">Total</td><td style="text-align:right">${tot('n')}</td><td style="text-align:right">${fmtH(tot('hEsc'))}</td><td style="text-align:right">${tot('nAc')}</td><td style="text-align:right">${tot('noAns')}</td></tr>`:''}
   </tbody></table></div>
-  <p class="hint" style="margin-top:10px">Horas de sobreaviso = horas de escala no mês menos as horas em atendimento (do atendimento até o encerramento). Plantões que atravessam a virada do mês contam só a parte dentro do mês. O cálculo de valores a pagar fica com o RH.</p>`;
+  <p class="hint" style="margin-top:10px">Horas de sobreaviso = horas de plantão escaladas no mês. Plantões que atravessam a virada do mês contam só a parte dentro do mês. O cálculo de valores a pagar fica com o RH.</p>`;
 }
 window.saCSV=async()=>{
   const n=h=>String(Math.round(h*100)/100).replace('.',',');const[m0,m1]=monthRange(SA.m);
-  const rows=[['Colaborador','Papel','Plantões','Horas de escala','Horas de sobreaviso','Atendimentos','Horas em atendimento','Vezes que não atendeu']].concat(saRows().map(r=>[r.c.name,PAPEIS[r.c.papel||'tecnico'],r.n,n(r.hEsc),n(r.hSa),r.nAc,n(r.hAc),r.noAns]));
-  const det=[[],['Ocorrências de '+mLabel(SA.m)],['Abertura','Motivo','OS','Técnico de plantão','Atendida por','Minutos até atender','Tentativas','Encerramento','Plano de ação','Prazo do plano']].concat(ocs().filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).reverse().map(o=>[dtl(o.aberturaMs),o.motivo,o.os||'',colabName(o.colabId),o.atendidoPor?colabName(o.atendidoPor):'',o.atendidoEm?Math.round((o.atendidoEm-o.aberturaMs)/60000):'',(o.tentativas||[]).map(t=>`${hms(t.at)} ${PAPEIS[t.papel]} ${colabName(t.pessoaId)}: ${t.res==='atendeu'?'atendeu':t.res==='nao'?'não atendeu':'ligação'}`).join(' | '),o.fim?dtl(o.fim):'',planoSt(o)[0],br(o.planoPrazo)]));
+  const rows=[['Colaborador','Papel','Plantões','Horas de sobreaviso','Ocorrências atendidas','Vezes que não atendeu']].concat(saRows().map(r=>[r.c.name,PAPEIS[r.c.papel||'tecnico'],r.n,n(r.hEsc),r.nAc,r.noAns]));
+  const det=[[],['Ocorrências de '+mLabel(SA.m)],['Abertura','Motivo','OS','Técnico de plantão','Atendida por','Minutos até atender','Tentativas','Situação','Plano de ação','Prazo do plano']].concat(ocs().filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).reverse().map(o=>[dtl(o.aberturaMs),o.motivo,o.os||'',colabName(o.colabId),o.atendidoPor?colabName(o.atendidoPor):'',o.atendidoEm?Math.round((o.atendidoEm-o.aberturaMs)/60000):'',(o.tentativas||[]).map(t=>`${hms(t.at)} ${PAPEIS[t.papel]} ${colabName(t.pessoaId)}: ${t.res==='atendeu'?'atendeu':t.res==='nao'?'não atendeu':'ligação'}`).join(' | '),(ST_OC[o.status]||[o.status])[0],planoSt(o)[0],br(o.planoPrazo)]));
   const csv='﻿'+rows.concat(det).map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
   try{await downloads.save({filename:'sobreaviso-'+SA.m+'.csv',data:csv})}catch(e){toast('Download cancelado')}
 };
