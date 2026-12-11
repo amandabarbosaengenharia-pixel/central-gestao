@@ -246,6 +246,41 @@ textarea.field{min-height:80px;resize:vertical}
 .lg-links{display:flex;justify-content:space-between;font-size:13px}
 .lg-links a{color:var(--accent);cursor:pointer}
 code{background:#e0e7ff;padding:1px 5px;border-radius:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal .dh{background:#f6f8fb;padding:8px;font-size:11.5px;font-weight:600;color:#475569;text-align:center}
+.cal .d{background:#fff;min-height:100px;padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal .d.ck{cursor:pointer}.cal .d.ck:hover{background:#f8fbff}
+.cal .d.out{background:#fafbfc}.cal .d.out .n{color:#a0aec0}
+.cal .n{font-size:12px;font-weight:600;width:22px;height:22px;display:grid;place-items:center}
+.cal .d.today .n{background:var(--accent);color:#fff;border-radius:50%}
+.sa-chip{font-size:11px;padding:2px 6px;border-radius:5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:600}
+.oncall{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.oncall .oc{background:#fff;border:1px solid var(--line);border-left:4px solid #10b981;border-radius:10px;padding:12px 16px;min-width:230px;box-shadow:var(--shadow);cursor:pointer}
+.oncall .oc.nx{border-left-color:#94a3b8;cursor:default}
+.oc .tel{font-size:18px;font-weight:700;margin:4px 0;white-space:nowrap}
+body.ro .content .btn.pri,body.ro .top .btn.pri,body.ro .col-h .add,body.ro .card .h .btn,body.ro .ptool,body.ro .top .btn.danger{display:none!important}
+body.ro .grid input,body.ro .grid select,body.ro .top input{pointer-events:none}
+body.ro .card{cursor:pointer}
+@media(max-width:700px){.cal .d{min-height:70px;padding:3px}.sa-chip{font-size:10px;padding:1px 3px}}
+.btn.sos{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:650}.btn.sos:hover{background:#b91c1c}
+.cnt-r{font-style:normal;background:#dc2626;color:#fff;font-size:10.5px;padding:0 6px;border-radius:9px;margin-left:4px}.cnt-r.am{background:#d97706}
+.steps{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.stp{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:600;color:var(--muted);font-size:13px}
+.stp span{width:22px;height:22px;border-radius:50%;background:var(--line2);display:grid;place-items:center;font-size:12px}
+.stp.on{border-color:#dc2626;color:#991b1b;background:#fef2f2}.stp.on span{background:#dc2626;color:#fff}
+.stp.done{color:#166534}.stp.done span{background:#16a34a;color:#fff}
+.ocgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.ocmain{padding:20px;display:grid;gap:14px;align-content:start}
+.timer{border-radius:12px;padding:16px 20px;background:#eff6ff;color:#1e3a8a;text-align:center}
+.timer #octimer{font-size:56px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
+.timer.warn{background:#fff7ed;color:#9a3412}.timer.late{background:#fef2f2;color:#991b1b;font-size:20px;font-weight:700}.timer.ok{background:#f0fdf4;color:#166534;font-size:20px;font-weight:700}
+.timer .meta{color:inherit;opacity:.8;font-weight:500;font-size:13px}
+.callto{border:1px solid var(--line);border-radius:10px;padding:12px 16px}.callto b{font-size:18px}
+.callto .tel{font-size:24px;font-weight:750;margin-top:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.btn.big{padding:12px 18px;font-size:15px;flex:1;justify-content:center;min-height:48px}
+.genrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px}
+.genrow b{width:28px;color:var(--accent)}
+@media(max-width:900px){.ocgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -283,20 +318,23 @@ const COLS=[
 const PRI={baixa:{l:'Baixa',c:'#64748b'},media:{l:'Média',c:'#2563eb'},alta:{l:'Alta',c:'#ea580c'},critica:{l:'Crítica',c:'#dc2626'}};
 const COLORS=['#2f6fed','#13b5a3','#f59e0b','#8b5cf6','#ef4444','#0ea5e9','#22c55e','#ec4899','#64748b'];
 const EMOJIS=['⚙️','🔧','🌐','🏗️','📋','🖥️','⚡','🏭','🧪','📦','🛠️','📊','🔒','🚚'];
-const KIND={unit:'Unidade',card:'Demanda',project:'Projeto',task:'Tarefa',user:'Usuário',system:'Sistema'};
+const KIND={unit:'Unidade',card:'Demanda',project:'Projeto',task:'Tarefa',user:'Usuário',colab:'Colaborador (sobreaviso)',shift:'Escala de sobreaviso',call:'Acionamento',system:'Sistema'};
 const ACT={create:'Criou',update:'Alterou',delete:'Excluiu',system:'Sistema'};
 const LBL={
   unit:{name:'Nome',desc:'Descrição',icon:'Ícone',color:'Cor'},
   card:{title:'Título',desc:'Descrição',unitId:'Unidade',status:'Status',resp:'Responsável',priority:'Prioridade',due:'Prazo',tags:'Tags',projectId:'Projeto vinculado'},
   project:{name:'Nome',businessDays:'Calendário',unitId:'Unidade',cardId:'Card vinculado'},
-  task:{name:'Nome',dur:'Duração',start:'Início',pred:'Predecessoras',resp:'Responsável',pct:'% concluído',level:'Nível (recuo)',order:'Posição'}
+  task:{name:'Nome',dur:'Duração',start:'Início',pred:'Predecessoras',resp:'Responsável',pct:'% concluído',level:'Nível (recuo)',order:'Posição'},
+  colab:{name:'Nome',funcao:'Função',telefone:'Telefone',ativo:'Ativo'},
+  shift:{colabId:'Colaborador',inicio:'Início',fim:'Fim',obs:'Observação'},
+  call:{colabId:'Técnico de plantão',shiftId:'Escala',inicio:'Abertura',fim:'Fim do atendimento',motivo:'Motivo',os:'Nº OS',local:'Equipamento / local',solicitante:'Solicitante',status:'Situação',relato:'O que foi feito',atendidoEm:'Início do atendimento',planoTexto:'Plano de ação',planoResp:'Responsável pela execução',planoExecPrazo:'Prazo de execução',planoFeitoEm:'Plano registrado em',planoFeitoPor:'Plano registrado por',planoCardId:'Card do plano'}
 };
 const COLL={unit:'units',card:'cards',project:'projects',task:'tasks'};
 
 /* =========================================================
    ESTADO
    ========================================================= */
-const ST={unit:{},card:{},project:{},task:{},member:{}};
+const ST={unit:{},card:{},project:{},task:{},colab:{},shift:{},call:{},member:{}};
 const LOGMAP={};          // id -> log
 const names={};           // uid -> nome
 const VIEW={v:'home',a:null,b:null};
@@ -345,7 +383,7 @@ function allLogs(){return Object.values(LOGMAP).sort((a,b)=>b.at-a.at)}
    GRAVAÇÃO + LOG (auditoria)
    ========================================================= */
 const Q={};
-function queue(key,fn){
+function queue(key,fn){key='all';
   if(demo){saveDemo();return}
   if(!sb)return;
   Q[key]=(Q[key]||Promise.resolve()).then(async()=>{const r=await fn();if(r&&r.error)throw r.error}).catch(e=>{console.error(e);toast('Não foi possível salvar: '+((e&&e.message)||'erro'))});
@@ -356,8 +394,9 @@ function ctx(kind,o){
   if(kind==='card'){const u=ST.unit[o.unitId];return{entityId:o.id,name:o.title,unitId:o.unitId,unitName:u?u.name:'',projectId:o.projectId||'',projectName:''}}
   if(kind==='project'){const u=ST.unit[o.unitId];return{entityId:o.id,name:o.name,unitId:o.unitId,unitName:u?u.name:'',projectId:o.id,projectName:o.name}}
   if(kind==='user')return{entityId:o.id,name:o.name||o.email||''};
+  if(kind==='colab'||kind==='shift'||kind==='call')return{entityId:o.id,name:kind==='colab'?o.name:colabName(o.colabId)+' · '+dtl(o.inicio),unitId:'sobreaviso',unitName:'Sobreaviso (Manutenção)'};
   if(kind==='task'){const p=ST.project[o.projectId]||{};const u=ST.unit[p.unitId];return{entityId:o.id,name:o.name,unitId:p.unitId||'',unitName:u?u.name:'',projectId:o.projectId,projectName:p.name||''}}
-  return{entityId:'',name:o.name||''};
+  return{entityId:'',name:o.name||'',unitId:o.unitId||'',unitName:o.unitName||''};
 }
 function log(e){
   const L={id:uid(),at:Date.now(),by:ME||'',action:e.action,kind:e.kind,...ctx(e.kind,e.obj),field:e.field||'',label:e.label||'',from:String(e.from??'').slice(0,300),to:String(e.to??'').slice(0,300),note:e.note||''};
@@ -368,6 +407,15 @@ function fv(kind,k,v){
   if(v==null||v==='')return '';
   if(k==='status')return (COLS.find(c=>c.id===v)||{}).name||v;
   if(k==='priority')return (PRI[v]||{}).l||v;
+  if(kind==='call'&&k==='status')return (ST_OC[v]||[v])[0];
+  if(k==='atendidoEm'||k==='planoFeitoEm')return dt(v);
+  if(k==='planoFeitoPor')return who(v);
+  if(k==='planoExecPrazo'||k==='planoPrazo')return br(v);
+  if(k==='planoCardId')return v?'Criado':'';
+  if(k==='inicio'||k==='fim')return dtl(v);
+  if(k==='colabId')return colabName(v);
+  if(k==='shiftId')return v?'Na escala':'Fora da escala';
+  if(k==='ativo')return v?'Sim':'Não';
   if(k==='due'||k==='start')return br(v);
   if(k==='unitId')return (ST.unit[v]||{}).name||v;
   if(k==='tags')return (v||[]).join(', ');
@@ -464,7 +512,7 @@ function render(){
   const a=document.activeElement,k=a&&a.dataset?a.dataset.k:null,val=k?a.value:null;
   let ss=null,se=null;try{if(k){ss=a.selectionStart;se=a.selectionEnd}}catch(e){}
   const gw=$('gwrap');if(gw&&gScroll!==null)gScroll={l:gw.scrollLeft,t:gw.scrollTop};
-  renderNav();
+  RO=false;renderNav();
   if(!loaded){setTop('Central de Gestão','Conectando…');$('content').innerHTML=`<div class="loading"><div><div class="spin"></div>Carregando a base compartilhada…</div></div>`;return}
   const v=VIEW.v;
   if(v==='unit'&&unitOf(VIEW.a))renderUnit(VIEW.a,VIEW.b||'kanban');
@@ -472,7 +520,10 @@ function render(){
   else if(v==='projects')renderAllProjects();
   else if(v==='logs')renderLogs();
   else if(v==='users'&&isAdmin)renderUsers();
+  else if(v==='sobreaviso'&&can('sobreaviso'))renderSobreaviso(VIEW.a||'escala',VIEW.b);
+  else if(!units().length&&can('sobreaviso')){VIEW.v='sobreaviso';renderSobreaviso('escala')}
   else{VIEW.v='home';renderHome()}
+  document.body.classList.toggle('ro',RO);
   if(focusKey){const el=document.querySelector(`[data-k="${CSS.escape(focusKey)}"]`);focusKey=null;if(el){el.focus();try{el.select()}catch(e){}}}
   else if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==document.activeElement){el.focus();try{el.value=val;if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}}
 }
@@ -482,13 +533,14 @@ function renderNav(){
   const activeUnit=v==='unit'?a:proj?proj.unitId:null;
   $('nav').innerHTML=`
     <h6>Geral</h6>
-    <a onclick="go('home')" class="${v==='home'?'on':''}">🏠 <span>Visão geral</span></a>
-    <a onclick="go('projects')" class="${v==='projects'?'on':''}">📅 <span>Todos os projetos</span><em class="cnt">${projects().length}</em></a>
+    ${units().length?`<a onclick="go('home')" class="${v==='home'?'on':''}">🏠 <span>Visão geral</span></a>
+    <a onclick="go('projects')" class="${v==='projects'?'on':''}">📅 <span>Todos os projetos</span><em class="cnt">${projects().length}</em></a>`:''}
     <a onclick="LF.project='';go('logs')" class="${v==='logs'?'on':''}">🧾 <span>Logs de alterações</span></a>
     ${isAdmin?`<a onclick="go('users')" class="${v==='users'?'on':''}">👥 <span>Usuários</span>${pendCount()?`<em class="cnt" style="background:#f59e0b;color:#111">${pendCount()} pendente(s)</em>`:''}</a>`:''}
-    <h6>Unidades</h6>
-    ${units().map(u=>`<a onclick="go('unit/${esc(u.id)}')" class="${activeUnit===u.id?'on':''}"><i class="dot" style="background:${esc(u.color)}"></i><span>${esc(u.icon)} ${esc(u.name)}</span><em class="cnt">${cards().filter(c=>c.unitId===u.id&&c.status!=='done').length}</em></a>`).join('')}
-    <a onclick="unitModal()" style="color:#8193ad">＋ <span>Nova unidade</span></a>`;
+    ${units().length||isAdmin?'<h6>Unidades</h6>':''}
+    ${units().map(u=>`<a onclick="go('unit/${esc(u.id)}')" class="${activeUnit===u.id?'on':''}"><i class="dot" style="background:${esc(u.color)}"></i><span>${esc(u.icon)} ${esc(u.name)}</span><em class="cnt">${cards().filter(c=>c.unitId===u.id&&c.status!=='done').length}</em></a>${u.id==='manut'&&can('sobreaviso')?`<a onclick="go('sobreaviso')" class="${v==='sobreaviso'?'on':''}" style="padding-left:30px">🛎️ <span>Sobreaviso</span></a>`:''}`).join('')}
+    ${!unitOf('manut')&&can('sobreaviso')?`<h6>Manutenção</h6><a onclick="go('sobreaviso')" class="${v==='sobreaviso'?'on':''}">🛎️ <span>Sobreaviso</span></a>`:''}
+    ${isAdmin?`<a onclick="unitModal()" style="color:#8193ad">＋ <span>Nova unidade</span></a>`:''}`;
   const n=Object.keys(names).length;
   $('me').innerHTML=demo?`<i></i><div style="min-width:0"><b>Modo demonstração</b><div style="font-size:11px;color:#8193ad">Dados só neste navegador</div></div>`
    :`<i class="${online?'on':(failed?'off':'')}"></i><div style="min-width:0;flex:1"><b>${esc(ME?who(ME):'—')}</b><div style="font-size:11px;color:#8193ad">${online?'Tempo real · '+n+' usuário(s)':(failed?'Sem conexão':'Conectando…')}</div></div><button title="Sair" onclick="logout()" style="background:transparent;border:0;color:#8193ad;font-size:12px">Sair</button>`;
@@ -506,7 +558,7 @@ function banner(){
    VISÃO GERAL
    ========================================================= */
 function renderHome(){
-  setTop('Central de Gestão','Visão geral',`<button class="btn pri" onclick="cardModal()">＋ Nova demanda</button>`);
+  setTop('Central de Gestão','Visão geral',editableUnits().length?`<button class="btn pri" onclick="cardModal()">＋ Nova demanda</button>`:'');
   const cs=cards(),open=cs.filter(c=>c.status!=='done');
   const late=cs.filter(c=>c.status!=='done'&&c.due&&c.due<today());
   const stats=projects().map(p=>({p,s:projStats(p)}));
@@ -534,11 +586,11 @@ function renderHome(){
       const lt=us.filter(c=>c.status!=='done'&&c.due&&c.due<today()).length;
       const pc=us.length?Math.round(done/us.length*100):0;
       return `<div class="unit" style="--uc:${esc(u.color)}" onclick="go('unit/${esc(u.id)}')">
-        <button class="btn ghost sm edit" onclick="event.stopPropagation();unitModal('${esc(u.id)}')">✎ Editar</button>
+        ${isAdmin?`<button class="btn ghost sm edit" onclick="event.stopPropagation();unitModal('${esc(u.id)}')">✎ Editar</button>`:''}
         <div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><p>${esc(u.desc||'')}</p>
         <div class="stats"><div><b>${us.length-done}</b>abertas</div><div><b>${ps}</b>projetos</div><div><b style="color:${lt?'var(--bad)':''}">${lt}</b>atrasadas</div><div><b>${pc}%</b>concluído</div></div>
         <div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')}
-    <div class="unit add" onclick="unitModal()"><div style="text-align:center"><div style="font-size:26px">＋</div>Nova unidade</div></div>
+    ${isAdmin?`<div class="unit add" onclick="unitModal()"><div style="text-align:center"><div style="font-size:26px">＋</div>Nova unidade</div></div>`:''}
   </div>
   <div class="two" style="margin-bottom:16px">
     <div class="box"><h2>⏰ Próximos 7 dias</h2><div class="list">${upcoming.map(li).join('')||'<div class="empty">Nada vencendo nos próximos 7 dias.</div>'}</div></div>
@@ -552,10 +604,10 @@ function renderHome(){
    UNIDADE — KANBAN / PROJETOS
    ========================================================= */
 function renderUnit(uidv,tab){
-  const u=unitOf(uidv),np=projects().filter(p=>p.unitId===u.id).length;
+  const u=unitOf(uidv),np=projects().filter(p=>p.unitId===u.id).length;RO=!can(u.id,'edit');
   setTop(`<a onclick="go('home')">Visão geral</a> › Unidades`,`${esc(u.icon)} ${esc(u.name)}`,
-    `<div class="tabs"><a onclick="go('unit/${esc(u.id)}/kanban')" class="${tab==='kanban'?'on':''}">Kanban</a><a onclick="go('unit/${esc(u.id)}/projetos')" class="${tab!=='kanban'?'on':''}">Projetos (${np})</a></div>
-     <button class="btn" onclick="unitModal('${esc(u.id)}')" title="Editar unidade">✎</button>
+    `<div class="tabs"><a onclick="go('unit/${esc(u.id)}/kanban')" class="${tab==='kanban'?'on':''}">Kanban</a><a onclick="go('unit/${esc(u.id)}/projetos')" class="${tab!=='kanban'?'on':''}">Projetos (${np})</a>${u.id==='manut'&&can('sobreaviso')?`<a onclick="go('sobreaviso')">🛎️ Sobreaviso</a>`:''}</div>
+     ${isAdmin?`<button class="btn" onclick="unitModal('${esc(u.id)}')" title="Editar unidade">✎</button>`:''}
      ${tab==='kanban'?`<button class="btn pri" onclick="cardModal(null,'${esc(u.id)}')">＋ Nova demanda</button>`:`<button class="btn pri" onclick="newProject('${esc(u.id)}')">＋ Novo projeto</button>`}`);
   if(tab==='kanban')renderKanban(u);else renderUnitProjects(u);
 }
@@ -596,6 +648,7 @@ function cardHTML(c){
     <div class="meta" style="margin-top:6px;font-size:11px">✎ ${esc(who(c.updatedBy))} · ${c.updatedAt?ago(c.updatedAt):''}</div></div>`;
 }
 window.dropCard=(e,col)=>{
+  if(RO){e.preventDefault();return toast('Você tem acesso só de visualização nesta unidade')}
   e.preventDefault();e.currentTarget.classList.remove('over');
   const id=e.dataTransfer.getData('text/plain');if(ST.card[id])edit('card',id,{status:col});
 };
@@ -628,7 +681,7 @@ window.cardToProject=cid=>{
   closeModal();toast('Demanda transformada em projeto');go('project/'+P.id);
 };
 window.newProject=unitId=>{
-  const us=units();if(!us.length)return toast('Crie uma unidade primeiro');
+  const us=editableUnits();if(!us.length)return toast('Você não tem acesso de edição em nenhuma unidade');
   modal('Novo projeto',`
     <div class="fg"><label>Nome do projeto *</label><input class="field" id="np_name"></div>
     <div class="fg"><label>Unidade</label><select class="field" id="np_unit">${us.map(u=>`<option value="${esc(u.id)}" ${u.id===unitId?'selected':''}>${esc(u.icon+' '+u.name)}</option>`).join('')}</select></div>`,
@@ -642,7 +695,7 @@ window.createProject=()=>{
 };
 function renderProject(pid){
   curPid=pid;
-  const p=ST.project[pid],u=unitOf(p.unitId)||{id:'',name:'?',color:'#999',icon:''};
+  const p=ST.project[pid],u=unitOf(p.unitId)||{id:'',name:'?',color:'#999',icon:''};RO=!can(p.unitId,'edit');
   const s=projStats(p);
   const card=p.cardId?ST.card[p.cardId]:null;
   setTop(`<a onclick="go('home')">Visão geral</a> › <a onclick="go('unit/${esc(u.id)}')">${esc(u.name)}</a> › <a onclick="go('unit/${esc(u.id)}/projetos')">Projetos</a>`,
@@ -805,8 +858,8 @@ function renderLogs(){
     <input class="field" data-k="lq" style="width:240px" placeholder="🔍 Buscar item, campo ou valor…" value="${esc(LF.q)}" oninput="LF.q=this.value;render()">
     ${sel('period',[['1','Últimas 24 h'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['all','Todo o período']])}
     ${sel('user',[['','Todos os usuários'],...users.map(u=>[u,who(u)])])}
-    ${sel('unit',[['','Todas as unidades'],...units().map(u=>[u.id,u.name])])}
-    ${sel('kind',[['','Todos os tipos'],['card','Demandas'],['project','Projetos'],['task','Tarefas'],['unit','Unidades'],['user','Usuários']])}
+    ${sel('unit',[['','Todas as unidades'],...units().map(u=>[u.id,u.name]),...(can('sobreaviso')?[['sobreaviso','Sobreaviso']]:[])])}
+    ${sel('kind',[['','Todos os tipos'],['card','Demandas'],['project','Projetos'],['task','Tarefas'],['unit','Unidades'],['colab','Colaboradores (sobreaviso)'],['shift','Escalas de sobreaviso'],['call','Acionamentos'],['user','Usuários']])}
     ${sel('action',[['','Todas as ações'],['create','Criou'],['update','Alterou'],['delete','Excluiu']])}
     ${pj?`<span class="chip">Projeto: ${esc(pj.name)} <button onclick="LF.project='';render()">✕</button></span>`:''}
     <span class="hint">${L.length} registro(s)</span>
@@ -834,6 +887,448 @@ window.exportCSV=async()=>{
 };
 
 /* =========================================================
+   PERMISSÕES (o banco também bloqueia; aqui é só a tela)
+   ========================================================= */
+let MYPERMS={},RO=false;
+function can(mod,lvl){if(demo||isAdmin)return true;const p=MYPERMS[mod];return lvl==='edit'?p==='edit':(p==='view'||p==='edit')}
+const editableUnits=()=>units().filter(u=>can(u.id,'edit'));
+const PLBL={'':'Nenhum',view:'Ver',edit:'Editar'};
+function modules(){return [...units().map(u=>({id:u.id,name:u.icon+' '+u.name})),{id:'sobreaviso',name:'🛎️ Sobreaviso (Manutenção)'}]}
+function permSummary(p){
+  if(p.is_admin)return pill('Tudo (administrador)','#7c3aed');
+  const ps=p.perms||{},ms=modules().filter(m=>ps[m.id]);
+  if(!ms.length)return '<span class="meta">Nenhum acesso</span>';
+  return ms.map(m=>`<span class="tag" style="margin:1px">${esc(m.name)}: ${ps[m.id]==='edit'?'editar':'ver'}</span>`).join(' ');
+}
+window.permsModal=id=>{
+  const p=PROFILES[id];if(!p)return;const ps=p.perms||{};
+  modal(`Acessos de ${esc(p.name||p.email)}`,`
+    <div class="hint">Escolha o que esta pessoa pode ver ou editar. O que ficar como “Nenhum” some da tela dela e é bloqueado no banco de dados.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm" onclick="permPreset('sa')">Somente Sobreaviso</button>
+      <button class="btn sm" onclick="permPreset('all')">Editar tudo</button>
+      <button class="btn sm" onclick="permPreset('view')">Ver tudo</button>
+      <button class="btn sm" onclick="permPreset('none')">Nenhum</button>
+    </div>
+    <table class="tbl" style="border:1px solid var(--line);border-radius:8px"><tbody>
+    ${modules().map(m=>`<tr><td>${esc(m.name)}</td><td style="width:160px"><select class="field pm" data-m="${esc(m.id)}" style="width:100%">${Object.entries(PLBL).map(([k,l])=>`<option value="${k}" ${(ps[m.id]||'')===k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">Os logs de alterações seguem o mesmo acesso: cada pessoa só vê o histórico do que pode ver.</div>`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="savePerms('${esc(id)}')">Salvar acessos</button>`);
+};
+window.permPreset=k=>{document.querySelectorAll('.pm').forEach(s=>{s.value=k==='all'?'edit':k==='view'?'view':k==='sa'?(s.dataset.m==='sobreaviso'?'edit':''):''})};
+window.savePerms=async id=>{
+  const p=PROFILES[id];const np={};
+  document.querySelectorAll('.pm').forEach(s=>{if(s.value)np[s.dataset.m]=s.value});
+  const{error}=await sb.rpc('set_user_perms',{p_id:id,p_perms:np});
+  if(error)return toast('Erro: '+error.message);
+  const txt=o=>modules().filter(m=>o[m.id]).map(m=>m.name.replace(/^\S+\s/,'')+': '+(o[m.id]==='edit'?'editar':'ver')).join('; ')||'Nenhum';
+  log({action:'update',kind:'user',obj:p,field:'perms',label:'Acessos',from:txt(p.perms||{}),to:txt(np)});
+  PROFILES[id]={...p,perms:np};closeModal();toast('Acessos salvos');schedule();
+};
+
+/* =========================================================
+   SOBREAVISO (Manutenção)
+   Regras: técnico tem 15 min para atender; depois 2 ligações ao
+   coordenador; depois 2 ao gerente. Toda ocorrência gera plano de
+   ação do coordenador até o próximo dia útil.
+   ========================================================= */
+const SA={m:fmt(new Date()).slice(0,7)};
+const SA_MIN=15;
+const PAPEIS={tecnico:'Técnico de plantão',coordenador:'Coordenador',gerente:'Gerente'};
+const colabs=()=>Object.values(ST.colab).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+const byPapel=p=>colabs().filter(c=>c.ativo!==false&&(c.papel||'tecnico')===p);
+const shifts=()=>Object.values(ST.shift).filter(s=>s.inicio&&s.fim).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+const ocs=()=>Object.values(ST.call).filter(o=>o.inicio).sort((a,b)=>b.inicio.localeCompare(a.inicio));
+const pdt=s=>{const[d,t]=String(s).split('T');const[y,m,dd]=d.split('-').map(Number);const[h,mi]=(t||'00:00').split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0)};
+const isoL=d=>fmt(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+const dtl=s=>{if(!s)return '—';const d=typeof s==='number'?new Date(s):pdt(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const hms=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const hm=s=>String(s||'').slice(11,16);
+const fmtH=h=>{const t=Math.round(h*60);return Math.floor(t/60)+'h'+(t%60?pad(t%60):'')};
+const ovH=(a1,a2,b1,b2)=>Math.max(0,(Math.min(a2,b2)-Math.max(a1,b1))/36e5);
+const colabName=id=>(ST.colab[id]||{}).name||'(não definido)';
+const colabTel=id=>(ST.colab[id]||{}).telefone||'sem telefone';
+const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mLabel=m=>{const[y,mm]=m.split('-');const t=MESL[+mm-1];return t[0].toUpperCase()+t.slice(1)+' de '+y};
+function monthRange(m){const[y,mm]=m.split('-').map(Number);return[new Date(y,mm-1,1),new Date(y,mm,1)]}
+window.saMonth=d=>{const[y,m]=SA.m.split('-').map(Number);SA.m=fmt(new Date(y,m-1+d,1)).slice(0,7);render()};
+const FUNCOES=['Mecânico','Eletricista','Técnico de manutenção','Operador de utilidades','Coordenador de manutenção','Gerente de manutenção'];
+function nextBizDay(d){let x=addDays(d,1);while(x.getDay()===0||x.getDay()===6)x=addDays(x,1);return fmt(x)}
+function shiftAt(t){return shifts().find(s=>pdt(s.inicio)<=t&&pdt(s.fim)>t)||null}
+const ST_OC={aberta:['Aguardando técnico','#dc2626'],coordenador:['Escalada ao coordenador','#ea580c'],gerente:['Escalada ao gerente','#b91c1c'],sem_resposta:['Ninguém atendeu','#7f1d1d'],atendida:['Em atendimento','#2563eb'],encerrada:['Encerrada','#059669']};
+const ocAtiva=o=>!['encerrada'].includes(o.status);
+function planoSt(o){if(o.planoFeitoEm)return['Plano registrado','#059669'];if(o.planoPrazo&&o.planoPrazo<today())return['Plano atrasado','#dc2626'];return['Plano pendente','#d97706']}
+const planosPend=()=>ocs().filter(o=>!o.planoFeitoEm);
+
+/* ---------- Etapa atual da ocorrência (calculada a partir das tentativas) ---------- */
+function ocStage(o){
+  const T=o.tentativas||[];
+  if(o.status==='atendida'||o.status==='encerrada')return{k:'ok'};
+  const left=o.aberturaMs+SA_MIN*60e3-Date.now();
+  const cN=T.filter(t=>t.papel==='coordenador'&&t.res==='nao').length;
+  const gN=T.filter(t=>t.papel==='gerente'&&t.res==='nao').length;
+  if(left>0&&!T.some(t=>t.papel!=='tecnico'))return{k:'tecnico',left};
+  if(cN<2)return{k:'coordenador',n:cN+1};
+  if(gN<2)return{k:'gerente',n:gN+1};
+  return{k:'fim'};
+}
+let saTick=null;
+function startTick(){if(saTick)return;saTick=setInterval(()=>{
+  const el=document.getElementById('octimer');if(!el)return;
+  const o=ST.call[el.dataset.id];if(!o)return;
+  const st=ocStage(o);
+  if(st.k!=='tecnico'){render();return}
+  const s=Math.max(0,Math.ceil(st.left/1000));el.textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+  el.parentElement.classList.toggle('warn',s<=180);
+},1000)}
+
+function renderSobreaviso(tab,arg){
+  const ed=can('sobreaviso','edit');
+  if(tab==='oc'&&ST.call[arg])return renderOc(arg,ed);
+  const pp=planosPend(),late=pp.filter(o=>o.planoPrazo<today()).length,ativas=ocs().filter(ocAtiva).length;
+  const tabs=[['escala','Escala'],['ocorrencias',`Ocorrências${ativas?` <em class="cnt-r">${ativas}</em>`:''}`],['planos',`Planos de ação${pp.length?` <em class="cnt-r ${late?'':'am'}">${pp.length}</em>`:''}`],['colaboradores','Colaboradores'],['resumo','Resumo do mês']];
+  setTop(`${unitOf('manut')?`<a onclick="go('unit/manut')">Manutenção</a>`:'Manutenção'} › Sobreaviso`,'🛎️ Sobreaviso',
+    `<div class="tabs">${tabs.map(([k,l])=>`<a onclick="go('sobreaviso/${k}')" class="${tab===k?'on':''}">${l}</a>`).join('')}</div>
+     ${ed?`<button class="btn sos" onclick="newOc()">📞 Acionar sobreaviso</button>`:''}`);
+  const now=new Date(),cur=shiftAt(now);
+  const next=shifts().filter(s=>pdt(s.inicio)>now).slice(0,3);
+  const coord=byPapel('coordenador'),ger=byPapel('gerente');
+  const head=`<div class="oncall">
+    ${cur?`<div class="oc" onclick="shiftModal('${esc(cur.id)}')"><div class="meta">De plantão agora · ${esc((ST.colab[cur.colabId]||{}).funcao||'Técnico')}</div><b style="font-size:16px">${esc(colabName(cur.colabId))}</b><div class="tel">📞 ${esc(colabTel(cur.colabId))}</div><div class="meta">até ${dtl(cur.fim)}</div></div>`
+       :`<div class="banner" style="margin:0;flex:1">Ninguém de plantão neste momento.${next[0]?` Próximo: <b>${esc(colabName(next[0].colabId))}</b> a partir de ${dtl(next[0].inicio)}.`:''}</div>`}
+    <div class="oc nx"><div class="meta">Escalonamento</div>
+      <div style="font-size:13px;margin-top:4px">1º Técnico de plantão · ${SA_MIN} min</div>
+      <div style="font-size:13px">2º ${coord.length?esc(coord.map(c=>c.name).join(' / ')):'<span style="color:#b45309">Coordenador não cadastrado</span>'} · 2 ligações</div>
+      <div style="font-size:13px">3º ${ger.length?esc(ger.map(c=>c.name).join(' / ')):'<span style="color:#b45309">Gerente não cadastrado</span>'} · 2 ligações</div></div>
+    ${next.length?`<div class="oc nx"><div class="meta">Próximos plantões</div>${next.map(s=>`<div style="font-size:13px;margin-top:4px"><b>${esc(colabName(s.colabId))}</b> · ${dtl(s.inicio)}</div>`).join('')}</div>`:''}
+  </div>`;
+  const alerts=(ocs().filter(ocAtiva).map(o=>`<div class="banner" style="cursor:pointer;background:#fef2f2;border-color:#fecaca;color:#991b1b" onclick="go('sobreaviso/oc/${esc(o.id)}')">🔴 Ocorrência em andamento desde ${dtl(o.aberturaMs)}: <b>${esc(o.motivo)}</b> — ${esc((ST_OC[o.status]||[''])[0])}. Abrir ›</div>`).join(''))+
+    (late?`<div class="banner" style="cursor:pointer" onclick="go('sobreaviso/planos')">⚠️ ${late} plano(s) de ação atrasado(s). Abrir ›</div>`:'');
+  const noCol=!colabs().length?`<div class="banner info">Cadastre os técnicos, o coordenador e o gerente em Colaboradores.${ed?` <button class="btn sm" onclick="colabModal()">＋ Cadastrar</button>`:''}</div>`:'';
+  const body=tab==='colaboradores'?saColabs(ed):tab==='ocorrencias'?saOcs(ed):tab==='planos'?saPlanos(ed):tab==='resumo'?saResumo():saCal(ed);
+  $('content').innerHTML=banner()+(!ed?`<div class="banner info">Você tem acesso só de visualização ao sobreaviso.</div>`:'')+alerts+head+noCol+body;
+}
+function monthNav(extra=''){return `<div class="toolbar"><button class="btn sm" onclick="saMonth(-1)" aria-label="Mês anterior">‹</button><b style="min-width:150px;text-align:center">${mLabel(SA.m)}</b><button class="btn sm" onclick="saMonth(1)" aria-label="Próximo mês">›</button><button class="btn sm ghost" onclick="SA.m=today().slice(0,7);render()">Mês atual</button><span style="flex:1"></span>${extra}</div>`}
+
+/* ---------- Escala (cronograma do mês) ---------- */
+function saCal(ed){
+  const[m0,m1]=monthRange(SA.m),T=today();
+  let st=new Date(m0);st=addDays(st,-((st.getDay()+6)%7));st.setHours(0,0,0,0);
+  const all=shifts(),cells=[];
+  for(let i=0;i<42;i++){
+    const d1=addDays(st,i);d1.setHours(0,0,0,0);if(i%7===0&&d1>=m1)break;
+    const d2=addDays(d1,1);d2.setHours(0,0,0,0);const ds=fmt(d1);
+    const ss=all.filter(s=>pdt(s.inicio)<d2&&pdt(s.fim)>d1);
+    cells.push(`<div class="d ${d1<m0||d1>=m1?'out':''} ${ds===T?'today':''} ${ed?'ck':''}" ${ed?`onclick="dayClick('${ds}')"`:''}><span class="n">${d1.getDate()}</span>${ss.map(s=>{const c=ST.colab[s.colabId]||{};const a=pdt(s.inicio)<d1?'…':hm(s.inicio),b=pdt(s.fim)>d2?'…':hm(s.fim);return `<div class="sa-chip" style="background:${avColor(c.name||'')}" title="${esc(c.name||'')} · ${dtl(s.inicio)} → ${dtl(s.fim)}" onclick="event.stopPropagation();shiftModal('${esc(s.id)}')">${esc((c.name||'?').split(' ')[0])} ${a}–${b}</div>`}).join('')}</div>`);
+  }
+  return monthNav(ed?`<span class="hint">Clique no dia para trocar quem fica</span><button class="btn sm pri" onclick="genModal()">🗓️ Gerar escala do mês</button>`:'')+
+    `<div class="cal">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="dh">${d}</div>`).join('')}${cells.join('')}</div>`;
+}
+window.dayClick=ds=>{const s=shifts().find(x=>x.inicio.slice(0,10)===ds);if(s)shiftModal(s.id);else shiftModal(null,ds)};
+
+/* Gerador: pessoas em ordem → preenche o mês todo */
+let GEN=[];
+window.genModal=()=>{
+  const techs=colabs().filter(c=>c.ativo!==false&&(c.papel||'tecnico')==='tecnico');
+  if(!techs.length)return toast('Cadastre os técnicos em Colaboradores (papel: Técnico de plantão)');
+  GEN=techs.map(c=>({id:c.id,on:true}));
+  const[m0]=monthRange(SA.m);
+  modal(`Gerar escala — <span>${mLabel(SA.m)}</span>`,`
+    <div class="fg"><label>Ordem do rodízio (marque quem entra e use ↑ ↓)</label><div id="genlist"></div></div>
+    <div class="row2">
+      <div class="fg"><label>Troca de pessoa</label><select class="field" id="g_per"><option value="1">Todo dia</option><option value="7">Toda semana (7 dias)</option></select></div>
+      <div class="fg"><label>Começar em</label><input class="field" type="date" id="g_ini" value="${fmt(m0)}"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Dias úteis</label><div style="display:flex;gap:6px;align-items:center"><input class="field" type="time" id="g_u1" value="18:00"> até <input class="field" type="time" id="g_u2" value="07:00"><span class="hint">do dia seguinte</span></div></div>
+      <div class="fg"><label>Sábado e domingo</label><div style="display:flex;gap:6px;align-items:center"><input class="field" type="time" id="g_f1" value="07:00"> até <input class="field" type="time" id="g_f2" value="07:00"><span class="hint">do dia seguinte</span></div></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="g_rep" checked> Substituir as escalas já lançadas a partir dessa data (as que têm ocorrência são mantidas)</label>
+    <div class="hint" id="g_prev"></div>`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="genRun()">Gerar escala</button>`);
+  drawGen();['g_per','g_ini'].forEach(k=>$(k).oninput=drawGen);
+};
+function drawGen(){
+  $('genlist').innerHTML=GEN.map((g,i)=>`<div class="genrow"><input type="checkbox" ${g.on?'checked':''} onchange="GEN[${i}].on=this.checked;drawGen()"><b>${GEN.filter((x,j)=>x.on&&j<=i).length&&g.on?GEN.filter((x,j)=>x.on&&j<=i).length+'º':'—'}</b><span style="flex:1">${esc(colabName(g.id))}</span><button class="btn sm" onclick="genMv(${i},-1)" aria-label="Subir">↑</button><button class="btn sm" onclick="genMv(${i},1)" aria-label="Descer">↓</button></div>`).join('');
+  const L=GEN.filter(g=>g.on),per=+$('g_per').value,ini=parse($('g_ini').value||today());
+  $('g_prev').innerHTML=L.length?'Prévia: '+[0,1,2,3].map(k=>{const d=addDays(ini,k*per);return `${br(fmt(d))} ${esc(colabName(L[k%L.length].id).split(' ')[0])}`}).join(' · ')+' …':'Marque pelo menos uma pessoa.';
+}
+window.drawGen=drawGen;
+window.genMv=(i,d)=>{const j=i+d;if(j<0||j>=GEN.length)return;[GEN[i],GEN[j]]=[GEN[j],GEN[i]];drawGen()};
+window.genRun=()=>{
+  const L=GEN.filter(g=>g.on);if(!L.length)return toast('Marque pelo menos uma pessoa');
+  const per=+$('g_per').value,ini=parse($('g_ini').value||today());ini.setHours(0,0,0,0);
+  const[,m1]=monthRange(SA.m);
+  const tm=v=>v.split(':').map(Number),[u1h,u1m]=tm($('g_u1').value),[u2h,u2m]=tm($('g_u2').value),[f1h,f1m]=tm($('g_f1').value),[f2h,f2m]=tm($('g_f2').value);
+  const plan=[];
+  for(let d=new Date(ini),k=0;d<m1;d=addDays(d,1),k++){
+    const we=d.getDay()===0||d.getDay()===6,Y=d.getFullYear(),M=d.getMonth(),D=d.getDate();
+    const a=we?new Date(Y,M,D,f1h,f1m):new Date(Y,M,D,u1h,u1m),b=we?new Date(Y,M,D+1,f2h,f2m):new Date(Y,M,D+1,u2h,u2m);
+    plan.push({colabId:L[Math.floor(k/per)%L.length].id,inicio:isoL(a),fim:isoL(b),obs:''});
+  }
+  const rep=$('g_rep').checked,iniS=fmt(ini)+'T00:00',endS=fmt(m1)+'T00:00';
+  const used=new Set(ocs().map(o=>o.shiftId).filter(Boolean));
+  const old=shifts().filter(s=>s.inicio>=iniS&&s.inicio<endS);
+  const keep=rep?old.filter(s=>used.has(s.id)):old;
+  const toDel=rep?old.filter(s=>!used.has(s.id)):[];
+  const fin=plan.filter(p=>!keep.some(s=>pdt(s.inicio)<pdt(p.fim)&&pdt(s.fim)>pdt(p.inicio)));
+  ask(`Gerar <b>${fin.length}</b> plantões de ${br(fmt(ini))} até o fim do mês, revezando: ${L.map(g=>esc(colabName(g.id))).join(' → ')}.${toDel.length?`<br><br>${toDel.length} escala(s) já lançada(s) serão substituídas.`:''}${keep.length?`<br>${keep.length} dia(s) já preenchido(s) serão mantidos.`:''}`,'Gerar',()=>{
+    toDel.forEach(s=>destroy('shift',s.id,{nolog:true}));
+    fin.forEach(p=>create('shift',{id:uid(),...p},{nolog:true}));
+    log({action:'system',kind:'system',obj:{name:'Escala de sobreaviso gerada',unitId:'sobreaviso',unitName:'Sobreaviso (Manutenção)'},note:`${fin.length} plantões a partir de ${br(fmt(ini))} (${per===1?'troca diária':'troca semanal'}): ${L.map(g=>colabName(g.id)).join(' → ')}${toDel.length?`; ${toDel.length} substituída(s)`:''}`});
+    toast('Escala gerada');
+  });
+};
+
+/* ---------- Ocorrências (acionamentos) ---------- */
+window.newOc=()=>{
+  if(!can('sobreaviso','edit'))return;
+  const cur=shiftAt(new Date());const techs=[...byPapel('tecnico'),...colabs().filter(c=>c.ativo!==false&&(c.papel||'tecnico')!=='tecnico')];
+  if(!techs.length)return toast('Cadastre os colaboradores primeiro');
+  modal('📞 Acionar sobreaviso',`
+    <div class="banner info" style="margin:0">Ao confirmar, começa a contar o prazo de <b>${SA_MIN} minutos</b> para o técnico atender.</div>
+    <div class="fg"><label>Técnico de plantão *</label><select class="field" id="no_tec">${techs.map(c=>`<option value="${esc(c.id)}" ${cur&&cur.colabId===c.id?'selected':''}>${esc(c.name)}${c.telefone?' — '+esc(c.telefone):''}</option>`).join('')}</select>${cur?'':'<div class="hint" style="color:#b45309">Não há ninguém escalado agora; escolha quem será acionado.</div>'}</div>
+    <div class="fg"><label>Motivo / ocorrência *</label><textarea class="field" id="no_mot" style="min-height:70px" placeholder="Ex.: parada do compressor 2, sem ar comprimido na linha"></textarea></div>
+    <div class="row2"><div class="fg"><label>Equipamento / local</label><input class="field" id="no_loc"></div><div class="fg"><label>Quem solicitou</label><input class="field" id="no_sol"></div></div>
+    <div class="fg"><label>Nº da OS</label><input class="field" id="no_os"></div>`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn sos" onclick="openOc()">Liguei para o técnico — iniciar contagem</button>`);
+};
+window.openOc=()=>{
+  const motivo=$('no_mot').value.trim();if(!motivo){$('no_mot').focus();return toast('Descreva o motivo')}
+  const now=Date.now(),colabId=$('no_tec').value,sh=shiftAt(new Date(now));
+  const o=create('call',{id:uid(),aberturaMs:now,inicio:isoL(new Date(now)),colabId,shiftId:sh&&sh.colabId===colabId?sh.id:null,motivo,local:$('no_loc').value.trim(),solicitante:$('no_sol').value.trim(),os:$('no_os').value.trim(),
+    status:'aberta',tentativas:[{at:now,papel:'tecnico',pessoaId:colabId,res:'ligacao',by:ME}],atendidoPor:null,atendidoPapel:null,atendidoEm:null,fim:null,relato:'',
+    planoPrazo:nextBizDay(new Date(now)),planoTexto:'',planoResp:'',planoExecPrazo:'',planoFeitoEm:null,planoFeitoPor:null,planoCardId:null});
+  log({action:'update',kind:'call',obj:o,field:'tentativa',label:'Tentativa de contato',from:'',to:`Técnico ${colabName(colabId)} — ligação feita (1ª)`});
+  closeModal();go('sobreaviso/oc/'+o.id);
+};
+function addAttempt(o,papel,pessoaId,res){
+  const t={at:Date.now(),papel,pessoaId,res,by:ME};const T=[...(o.tentativas||[]),t];
+  const ch={tentativas:T};
+  if(res==='atendeu'){ch.status='atendida';ch.atendidoPor=pessoaId;ch.atendidoPapel=papel;ch.atendidoEm=t.at}
+  else if(papel==='coordenador')ch.status='coordenador';
+  else if(papel==='gerente')ch.status=T.filter(x=>x.papel==='gerente'&&x.res==='nao').length>=2?'sem_resposta':'gerente';
+  edit('call',o.id,ch,{nolog:true});
+  const n=T.filter(x=>x.papel===papel&&x.res!=='atendeu').length;
+  log({action:'update',kind:'call',obj:ST.call[o.id],field:'tentativa',label:'Tentativa de contato',from:'',to:`${PAPEIS[papel]} ${colabName(pessoaId)} — ${res==='atendeu'?'ATENDEU':res==='nao'?`não atendeu (${n}/${papel==='tecnico'?'∞':2})`:`ligação feita (${n}ª)`}`});
+}
+window.ocAct=(id,papel,res)=>{
+  const o=ST.call[id];if(!o)return;
+  const sel=$('oc_pessoa');const pessoaId=papel==='tecnico'?o.colabId:(sel?sel.value:null);
+  if(!pessoaId)return toast(`Cadastre um ${PAPEIS[papel].toLowerCase()} em Colaboradores`);
+  addAttempt(o,papel,pessoaId,res);
+};
+function renderOc(id,ed){
+  const o=ST.call[id],st=ocStage(o),T=o.tentativas||[];
+  setTop(`<a onclick="go('sobreaviso')">Sobreaviso</a> › <a onclick="go('sobreaviso/ocorrencias')">Ocorrências</a>`,`Ocorrência de ${dtl(o.aberturaMs)}`,
+    `${pill(...(ST_OC[o.status]||['?','#64748b']))} ${pill(...planoSt(o))}`);
+  const steps=[['tecnico',`Técnico · ${SA_MIN} min`],['coordenador','Coordenador · 2x'],['gerente','Gerente · 2x']];
+  const curK=st.k==='ok'?(o.atendidoPapel||'tecnico'):st.k==='fim'?'gerente':st.k;
+  const idx=steps.findIndex(s=>s[0]===curK);
+  const people=p=>byPapel(p);
+  let action='';
+  if(st.k==='tecnico'){
+    const s=Math.ceil(st.left/1000);
+    action=`<div class="timer ${s<=180?'warn':''}"><div class="meta">Prazo para o técnico atender</div><div id="octimer" data-id="${esc(o.id)}">${pad(Math.floor(s/60))}:${pad(s%60)}</div></div>
+      <div class="callto"><div class="meta">Ligue para o técnico de plantão</div><b>${esc(colabName(o.colabId))}</b><div class="tel">📞 ${esc(colabTel(o.colabId))}</div></div>
+      ${ed?`<div class="acts"><button class="btn pri big" onclick="ocAct('${esc(o.id)}','tecnico','atendeu')">✓ Técnico atendeu</button><button class="btn big" onclick="ocAct('${esc(o.id)}','tecnico','ligacao')">Liguei de novo</button></div>
+      <div class="hint">Se o técnico não atender em ${SA_MIN} minutos, a tela passa para o coordenador automaticamente.</div>`:''}`;
+  }else if(st.k==='coordenador'||st.k==='gerente'){
+    const L=people(st.k);
+    action=`<div class="timer late"><div class="meta">${st.k==='coordenador'?`O técnico não atendeu em ${SA_MIN} min`:'O coordenador não atendeu'}</div><div>${st.k==='coordenador'?'Ligue para o coordenador':'Ligue para o gerente'}</div></div>
+      <div class="callto"><div class="meta">${PAPEIS[st.k]} · tentativa ${st.n} de 2</div>
+      ${L.length?`${L.length>1?`<select class="field" id="oc_pessoa" style="margin:4px 0">${L.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.telefone||'')}</option>`).join('')}</select>`:`<input type="hidden" id="oc_pessoa" value="${esc(L[0].id)}"><b>${esc(L[0].name)}</b><div class="tel">📞 ${esc(L[0].telefone||'sem telefone')}</div>`}`
+        :`<div style="color:#b45309">Nenhum ${PAPEIS[st.k].toLowerCase()} cadastrado. Cadastre em Colaboradores.</div>`}</div>
+      ${ed&&L.length?`<div class="acts"><button class="btn pri big" onclick="ocAct('${esc(o.id)}','${st.k}','atendeu')">✓ Atendeu</button><button class="btn danger big" onclick="ocAct('${esc(o.id)}','${st.k}','nao')">✕ Não atendeu (${st.n}/2)</button></div>
+      <button class="btn sm ghost" onclick="ocLate('${esc(o.id)}')">O técnico retornou a ligação</button>`:''}`;
+  }else if(st.k==='fim'){
+    action=`<div class="timer late"><div>Ninguém atendeu</div><div class="meta">Técnico, coordenador (2x) e gerente (2x) sem resposta.</div></div>
+      ${ed?`<div class="acts"><button class="btn big" onclick="ocLate('${esc(o.id)}')">Alguém retornou a ligação</button><button class="btn big" onclick="closeOcModal('${esc(o.id)}')">Encerrar ocorrência</button></div>`:''}`;
+  }else{
+    action=`<div class="timer ok"><div class="meta">Atendida por ${esc(PAPEIS[o.atendidoPapel]||'')}</div><div>${esc(colabName(o.atendidoPor))}</div><div class="meta">às ${hms(o.atendidoEm)} · ${Math.round((o.atendidoEm-o.aberturaMs)/60000)} min após a abertura</div></div>
+      ${o.status==='encerrada'?`<div class="callto"><div class="meta">Encerrada em ${dtl(o.fim)}</div>${esc(o.relato||'')}</div>${ed?`<button class="btn sm" onclick="closeOcModal('${esc(o.id)}')">Editar encerramento</button>`:''}`
+        :ed?`<div class="acts"><button class="btn pri big" onclick="closeOcModal('${esc(o.id)}')">Encerrar atendimento</button></div>`:''}`;
+  }
+  $('content').innerHTML=`${banner()}
+  <div class="steps">${steps.map((s,i)=>`<div class="stp ${i<idx?'done':i===idx?'on':''}"><span>${i+1}</span>${s[1]}</div>`).join('')}</div>
+  <div class="ocgrid">
+    <div class="box ocmain">${action}</div>
+    <div class="box"><h2>Ocorrência</h2><div style="padding:14px 16px;display:grid;gap:6px;font-size:13.5px">
+      <div><span class="meta">Motivo</span><br><b>${esc(o.motivo)}</b></div>
+      ${o.local?`<div><span class="meta">Equipamento / local</span><br>${esc(o.local)}</div>`:''}
+      ${o.solicitante?`<div><span class="meta">Solicitante</span><br>${esc(o.solicitante)}</div>`:''}
+      ${o.os?`<div><span class="meta">OS</span><br>${esc(o.os)}</div>`:''}
+      <div><span class="meta">Aberta por</span><br>${esc(who(o.createdBy))} em ${dtl(o.aberturaMs)}</div>
+      ${ed?`<button class="btn sm" style="justify-self:start" onclick="ocEdit('${esc(o.id)}')">Editar dados</button>`:''}
+    </div></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="box"><h2>Tentativas de contato (${T.length})</h2><div class="list">${T.map((t,i)=>`<div class="li" style="cursor:default"><span class="meta" style="width:62px">${hms(t.at)}</span><div class="t"><b>${esc(PAPEIS[t.papel])}: ${esc(colabName(t.pessoaId))}</b><small>${i===0?'Ligação inicial · ':''}registrado por ${esc(who(t.by))}</small></div>${t.res==='atendeu'?pill('Atendeu','#059669'):t.res==='nao'?pill('Não atendeu','#dc2626'):pill('Ligação feita','#64748b')}</div>`).join('')}</div></div>
+    <div class="box"><h2 style="display:flex;align-items:center">Plano de ação<span style="flex:1"></span>${pill(...planoSt(o))}</h2><div style="padding:14px 16px;font-size:13.5px;display:grid;gap:8px">
+      <div>Responsável: <b>coordenador</b> · prazo: <b>${br(o.planoPrazo)}</b> (próximo dia útil)</div>
+      ${o.planoFeitoEm?`<div style="white-space:pre-wrap">${esc(o.planoTexto)}</div><div class="meta">Execução: ${esc(o.planoResp||'—')}${o.planoExecPrazo?' · até '+br(o.planoExecPrazo):''} · registrado por ${esc(who(o.planoFeitoPor))} em ${dt(o.planoFeitoEm)}</div>${o.planoCardId&&ST.card[o.planoCardId]?`<a style="color:var(--accent);cursor:pointer" onclick="cardModal('${esc(o.planoCardId)}')">Ver card no Kanban da Manutenção ›</a>`:''}`:'<div class="meta">Ainda não registrado.</div>'}
+      ${ed?`<button class="btn sm ${o.planoFeitoEm?'':'pri'}" style="justify-self:start" onclick="planoModal('${esc(o.id)}')">${o.planoFeitoEm?'Editar plano':'Registrar plano de ação'}</button>`:''}
+    </div></div>
+  </div>`;
+  if(st.k==='tecnico')startTick();
+}
+window.ocLate=id=>{
+  const o=ST.call[id];
+  modal('Quem retornou a ligação?',`<div class="fg"><select class="field" id="lt_p">${[['tecnico',o.colabId],...byPapel('coordenador').map(c=>['coordenador',c.id]),...byPapel('gerente').map(c=>['gerente',c.id])].map(([p,cid])=>`<option value="${p}|${esc(cid)}">${esc(PAPEIS[p])}: ${esc(colabName(cid))}</option>`).join('')}</select></div>`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="const[p,c]=$('lt_p').value.split('|');addAttempt(ST.call['${esc(id)}'],p,c,'atendeu');closeModal()">Registrar atendimento</button>`);
+};
+window.ocEdit=id=>{
+  const o=ST.call[id];
+  modal('Dados da ocorrência',`
+    <div class="fg"><label>Motivo *</label><textarea class="field" id="oe_mot">${esc(o.motivo)}</textarea></div>
+    <div class="row2"><div class="fg"><label>Equipamento / local</label><input class="field" id="oe_loc" value="${esc(o.local||'')}"></div><div class="fg"><label>Solicitante</label><input class="field" id="oe_sol" value="${esc(o.solicitante||'')}"></div></div>
+    <div class="fg"><label>Nº da OS</label><input class="field" id="oe_os" value="${esc(o.os||'')}"></div>`,
+    `<div class="l">${isAdmin?`<button class="btn danger" onclick="delOc('${esc(id)}')">Excluir ocorrência</button>`:''}</div><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="if(!$('oe_mot').value.trim())return toast('Informe o motivo');edit('call','${esc(id)}',{motivo:$('oe_mot').value.trim(),local:$('oe_loc').value.trim(),solicitante:$('oe_sol').value.trim(),os:$('oe_os').value.trim()});closeModal()">Salvar</button>`);
+};
+window.delOc=id=>{ask('Excluir esta ocorrência? As tentativas registradas continuam nos logs.','Excluir',()=>{destroy('call',id);go('sobreaviso/ocorrencias')})};
+window.closeOcModal=id=>{
+  const o=ST.call[id];const ini=o.atendidoEm?isoL(new Date(o.atendidoEm)):o.inicio;
+  modal('Encerrar ocorrência',`
+    <div class="row2"><div class="fg"><label>Início do atendimento</label><input class="field" type="datetime-local" id="ce_ini" value="${esc(ini)}"></div>
+    <div class="fg"><label>Fim do atendimento *</label><input class="field" type="datetime-local" id="ce_fim" value="${esc(o.fim||isoL(new Date()))}"></div></div>
+    <div class="fg"><label>O que foi feito *</label><textarea class="field" id="ce_rel" style="min-height:80px">${esc(o.relato||'')}</textarea></div>`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="saveClose('${esc(id)}')">Encerrar</button>`);
+};
+window.saveClose=id=>{
+  const o=ST.call[id];const a=$('ce_ini').value,b=$('ce_fim').value,r=$('ce_rel').value.trim();
+  if(!b||(a&&b<=a))return toast('O fim precisa ser depois do início');if(!r)return toast('Descreva o que foi feito');
+  const ch={fim:b,relato:r,status:'encerrada'};if(a&&o.atendidoEm)ch.atendidoEm=pdt(a).getTime();
+  edit('call',id,ch);closeModal();
+};
+function saOcs(ed){
+  const[m0,m1]=monthRange(SA.m);
+  const L=ocs().filter(o=>ocAtiva(o)||(pdt(o.inicio)>=m0&&pdt(o.inicio)<m1));
+  return monthNav()+`<div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Abertura</th><th>Motivo</th><th>Técnico de plantão</th><th>Atendida por</th><th>Tempo até atender</th><th>Tentativas</th><th>Situação</th><th>Plano de ação</th></tr></thead><tbody>
+  ${L.map(o=>`<tr class="click" onclick="go('sobreaviso/oc/${esc(o.id)}')"><td style="white-space:nowrap">${dtl(o.aberturaMs)}</td><td><b>${esc(o.motivo)}</b>${o.os?`<br><small class="meta">OS ${esc(o.os)}</small>`:''}</td><td>${esc(colabName(o.colabId))}</td><td>${o.atendidoPor?esc(colabName(o.atendidoPor))+`<br><small class="meta">${esc(PAPEIS[o.atendidoPapel]||'')}</small>`:'—'}</td><td>${o.atendidoEm?Math.round((o.atendidoEm-o.aberturaMs)/60000)+' min':'—'}</td><td>${(o.tentativas||[]).length}</td><td>${pill(...(ST_OC[o.status]||['?','#64748b']))}</td><td>${pill(...planoSt(o))}</td></tr>`).join('')||`<tr><td colspan="8"><div class="empty">Nenhuma ocorrência em ${mLabel(SA.m)}.</div></td></tr>`}
+  </tbody></table></div>`;
+}
+
+/* ---------- Planos de ação ---------- */
+function saPlanos(ed){
+  const L=ocs().slice().sort((a,b)=>(!!a.planoFeitoEm-!!b.planoFeitoEm)||String(a.planoPrazo).localeCompare(String(b.planoPrazo)));
+  return `<div class="banner info">Regra: toda ocorrência de sobreaviso precisa de um plano de ação do coordenador até o próximo dia útil.</div>
+  <div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Prazo</th><th>Situação</th><th>Ocorrência</th><th>Abertura</th><th>Plano</th><th></th></tr></thead><tbody>
+  ${L.map(o=>`<tr><td style="white-space:nowrap"><b>${br(o.planoPrazo)}</b></td><td>${pill(...planoSt(o))}</td><td><a style="cursor:pointer;color:var(--accent)" onclick="go('sobreaviso/oc/${esc(o.id)}')">${esc(o.motivo)}</a></td><td style="white-space:nowrap">${dtl(o.aberturaMs)}</td><td style="max-width:360px">${o.planoFeitoEm?esc(o.planoTexto).slice(0,160)+(o.planoTexto.length>160?'…':'')+`<br><small class="meta">${esc(who(o.planoFeitoPor))} · ${dt(o.planoFeitoEm)}</small>`:'<span class="meta">—</span>'}</td><td>${ed?`<button class="btn sm ${o.planoFeitoEm?'':'pri'}" onclick="planoModal('${esc(o.id)}')">${o.planoFeitoEm?'Editar':'Registrar'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">Nenhuma ocorrência registrada.</div></td></tr>'}
+  </tbody></table></div>`;
+}
+window.planoModal=id=>{
+  const o=ST.call[id];const canCard=can('manut','edit')&&!!unitOf('manut')&&!o.planoCardId;
+  modal('Plano de ação',`
+    <div class="meta">Ocorrência de ${dtl(o.aberturaMs)}: <b>${esc(o.motivo)}</b> · prazo do plano: <b>${br(o.planoPrazo)}</b></div>
+    <div class="fg"><label>Causa e ações para não repetir *</label><textarea class="field" id="pl_txt" style="min-height:120px" placeholder="Causa provável, ações corretivas e preventivas…">${esc(o.planoTexto||'')}</textarea></div>
+    <div class="row2"><div class="fg"><label>Responsável pela execução</label><input class="field" id="pl_resp" list="pplm" value="${esc(o.planoResp||'')}"><datalist id="pplm">${people().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+    <div class="fg"><label>Prazo de execução</label><input class="field" type="date" id="pl_pz" value="${esc(o.planoExecPrazo||'')}"></div></div>
+    ${canCard?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pl_card" checked> Criar card no Kanban da Manutenção para acompanhar a execução</label>`:''}`,
+    `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="savePlano('${esc(id)}')">Salvar plano</button>`);
+};
+window.savePlano=id=>{
+  const o=ST.call[id];const txt=$('pl_txt').value.trim();if(!txt)return toast('Descreva o plano de ação');
+  const ch={planoTexto:txt,planoResp:$('pl_resp').value.trim(),planoExecPrazo:$('pl_pz').value};
+  if(!o.planoFeitoEm){ch.planoFeitoEm=Date.now();ch.planoFeitoPor=ME}
+  const mk=$('pl_card')&&$('pl_card').checked;
+  if(mk){const c=create('card',{id:uid(),unitId:'manut',title:'Plano de ação — '+o.motivo.slice(0,80),desc:txt+`\n\nOrigem: ocorrência de sobreaviso de ${dtl(o.aberturaMs)}${o.os?' · OS '+o.os:''}.`,resp:ch.planoResp,priority:'alta',status:'todo',due:ch.planoExecPrazo||'',tags:['Sobreaviso','Plano de ação'],projectId:null});ch.planoCardId=c.id}
+  edit('call',id,ch);closeModal();toast('Plano de ação registrado');
+};
+
+/* ---------- Colaboradores ---------- */
+function saColabs(ed){
+  return `<div class="toolbar">${ed?`<button class="btn pri" onclick="colabModal()">＋ Colaborador</button>`:''}<span class="hint">O papel define o escalonamento: técnicos entram no rodízio; coordenador e gerente recebem as ligações quando o técnico não atende.</span></div>
+  <div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Nome</th><th>Papel no sobreaviso</th><th>Função</th><th>Telefone</th><th>Situação</th></tr></thead><tbody>
+  ${colabs().sort((a,b)=>['tecnico','coordenador','gerente'].indexOf(b.papel||'tecnico')-['tecnico','coordenador','gerente'].indexOf(a.papel||'tecnico')).map(c=>`<tr class="click" onclick="colabModal('${esc(c.id)}')"><td><div class="who">${av(c.name)}<b>${esc(c.name)}</b></div></td><td>${pill(PAPEIS[c.papel||'tecnico'],c.papel==='gerente'?'#7c3aed':c.papel==='coordenador'?'#2563eb':'#0f766e')}</td><td>${esc(c.funcao||'')}</td><td style="white-space:nowrap">${esc(c.telefone||'')}</td><td>${c.ativo===false?pill('Inativo','#64748b'):pill('Ativo','#059669')}</td></tr>`).join('')||`<tr><td colspan="5"><div class="empty">Nenhum colaborador cadastrado.</div></td></tr>`}
+  </tbody></table></div>`;
+}
+function roModal(ed){if(ed)return;$('modal').querySelectorAll('.md input,.md select,.md textarea').forEach(e=>e.disabled=true);$('modal').querySelectorAll('.md-f .btn:not(.keep),.md-b .btn:not(.keep)').forEach(b=>b.style.display='none')}
+window.colabModal=id=>{
+  const ed=can('sobreaviso','edit');if(!id&&!ed)return;
+  const c=id?ST.colab[id]:{name:'',funcao:'',telefone:'',ativo:true,papel:'tecnico'};if(!c)return;
+  modal(id?'Colaborador':'Novo colaborador',`
+    <div class="fg"><label>Nome *</label><input class="field" id="co_name" value="${esc(c.name)}"></div>
+    <div class="row2"><div class="fg"><label>Papel no sobreaviso *</label><select class="field" id="co_pap">${Object.entries(PAPEIS).map(([k,l])=>`<option value="${k}" ${(c.papel||'tecnico')===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="fg"><label>Telefone *</label><input class="field" id="co_tel" type="tel" value="${esc(c.telefone||'')}" placeholder="(34) 9…"></div></div>
+    <div class="fg"><label>Função</label><input class="field" id="co_fun" list="co_funs" value="${esc(c.funcao||'')}"><datalist id="co_funs">${FUNCOES.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="co_at" ${c.ativo!==false?'checked':''}> Ativo</label>`,
+    `<div class="l">${id?`<button class="btn danger" onclick="delColab('${esc(id)}')">Excluir</button>`:''}</div><button class="btn keep" onclick="closeModal()">Fechar</button><button class="btn pri" onclick="saveColab(${id?`'${esc(id)}'`:'null'})">Salvar</button>`);
+  roModal(ed);
+};
+window.saveColab=id=>{
+  const name=$('co_name').value.trim();if(!name)return toast('Informe o nome');
+  const tel=$('co_tel').value.trim();if(!tel)return toast('Informe o telefone: ele aparece na hora de ligar');
+  const d={name,papel:$('co_pap').value,funcao:$('co_fun').value.trim(),telefone:tel,ativo:$('co_at').checked};
+  if(id)edit('colab',id,d);else create('colab',{id:uid(),...d});closeModal();
+};
+window.delColab=id=>{
+  const c=ST.colab[id],n=shifts().filter(s=>s.colabId===id).length+ocs().filter(o=>o.colabId===id||o.atendidoPor===id).length;
+  if(n)return toast(`${c.name} tem escalas ou ocorrências. Marque como inativo em vez de excluir.`);
+  ask(`Excluir o colaborador <b>${esc(c.name)}</b>?`,'Excluir',()=>destroy('colab',id));
+};
+
+/* ---------- Edição de um plantão (dia) ---------- */
+function shiftConflict(colabId,ini,fim,skip){return shifts().find(s=>s.id!==skip&&s.colabId===colabId&&pdt(s.inicio)<pdt(fim)&&pdt(s.fim)>pdt(ini))}
+window.shiftModal=(id,day)=>{
+  const ed=can('sobreaviso','edit');if(!id&&!ed)return;
+  const act=colabs().filter(c=>c.ativo!==false&&(c.papel||'tecnico')==='tecnico');
+  if(!id&&!act.length){toast('Cadastre os técnicos em Colaboradores');return}
+  let s=id?ST.shift[id]:null;if(id&&!s)return;
+  if(!s){const d=day?parse(day):new Date();const we=d.getDay()===0||d.getDay()===6;s={colabId:act[0].id,inicio:isoL(new Date(d.getFullYear(),d.getMonth(),d.getDate(),we?7:18,0)),fim:isoL(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,7,0)),obs:''}}
+  const opts=[...act,...(s.colabId&&!act.find(c=>c.id===s.colabId)&&ST.colab[s.colabId]?[ST.colab[s.colabId]]:[])];
+  const oc=id?ocs().filter(o=>o.shiftId===id):[];
+  modal(id?`Plantão de ${br(s.inicio.slice(0,10))}`:'Novo plantão',`
+    <div class="fg"><label>Técnico de plantão *</label><select class="field" id="sh_col">${opts.map(c=>`<option value="${esc(c.id)}" ${c.id===s.colabId?'selected':''}>${esc(c.name)}${c.funcao?' — '+esc(c.funcao):''}</option>`).join('')}</select></div>
+    <div class="row2"><div class="fg"><label>Início *</label><input class="field" type="datetime-local" id="sh_ini" value="${esc(s.inicio)}"></div>
+    <div class="fg"><label>Fim *</label><input class="field" type="datetime-local" id="sh_fim" value="${esc(s.fim)}"></div></div>
+    <div class="hint" id="sh_dur"></div>
+    <div class="fg"><label>Observação (troca, folga…)</label><input class="field" id="sh_obs" value="${esc(s.obs||'')}"></div>
+    ${id?`${oc.length?`<div class="hist"><h4>Ocorrências neste plantão</h4>${oc.map(o=>`<div class="it" style="cursor:pointer" onclick="closeModal();go('sobreaviso/oc/${esc(o.id)}')"><div style="flex:1"><b>${dtl(o.aberturaMs)}</b> · ${esc(o.motivo)}</div>${pill(...(ST_OC[o.status]||['?','#64748b']))}</div>`).join('')}</div>`:''}
+    <div class="meta">Última alteração por <b>${esc(who(s.updatedBy))}</b> ${s.updatedAt?ago(s.updatedAt):''}</div>`:''}`,
+    `<div class="l">${id&&!oc.length?`<button class="btn danger" onclick="delShift('${esc(id)}')">Excluir plantão</button>`:''}</div><button class="btn keep" onclick="closeModal()">Fechar</button><button class="btn pri" onclick="saveShift(${id?`'${esc(id)}'`:'null'})">Salvar</button>`);
+  const upd=()=>{const a=$('sh_ini').value,b=$('sh_fim').value;$('sh_dur').textContent=a&&b&&b>a?'Duração: '+fmtH((pdt(b)-pdt(a))/36e5):'O fim precisa ser depois do início.'};
+  $('sh_ini').oninput=upd;$('sh_fim').oninput=upd;upd();roModal(ed);
+};
+window.saveShift=id=>{
+  const d={colabId:$('sh_col').value,inicio:$('sh_ini').value,fim:$('sh_fim').value,obs:$('sh_obs').value.trim()};
+  if(!d.inicio||!d.fim||d.fim<=d.inicio)return toast('O fim precisa ser depois do início');
+  const cf=shiftConflict(d.colabId,d.inicio,d.fim,id);
+  if(cf)return toast(`${colabName(d.colabId)} já está escalado de ${dtl(cf.inicio)} a ${dtl(cf.fim)}`);
+  if(id)edit('shift',id,d);else create('shift',{id:uid(),...d});closeModal();
+};
+window.delShift=id=>{const s=ST.shift[id];ask(`Excluir o plantão de <b>${esc(colabName(s.colabId))}</b> (${dtl(s.inicio)} → ${dtl(s.fim)})?`,'Excluir',()=>destroy('shift',id))};
+
+/* ---------- Resumo do mês ---------- */
+function saRows(){
+  const[m0,m1]=monthRange(SA.m);
+  return colabs().map(c=>{
+    const ss=shifts().filter(s=>s.colabId===c.id&&pdt(s.inicio)<m1&&pdt(s.fim)>m0);
+    const att=ocs().filter(o=>o.atendidoPor===c.id&&o.atendidoEm&&o.fim);
+    const hEsc=ss.reduce((a,s)=>a+ovH(pdt(s.inicio),pdt(s.fim),m0,m1),0);
+    const hAc=att.reduce((a,o)=>a+ovH(new Date(o.atendidoEm),pdt(o.fim),m0,m1),0);
+    const noAns=ocs().filter(o=>(o.tentativas||[]).some(t=>t.pessoaId===c.id&&t.res==='nao')&&pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length+
+      ocs().filter(o=>o.colabId===c.id&&o.atendidoPor!==c.id&&pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length;
+    return{c,n:ss.length,hEsc,hSa:Math.max(0,hEsc-hAc),nAc:att.filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).length,hAc,noAns};
+  }).filter(r=>r.n||r.nAc||r.noAns);
+}
+function saResumo(){
+  const R=saRows(),tot=k=>R.reduce((a,r)=>a+r[k],0);
+  return monthNav(`<button class="btn sm" onclick="saCSV()">⬇ Exportar CSV</button>`)+`<div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Colaborador</th><th>Papel</th><th style="text-align:right">Plantões</th><th style="text-align:right">Horas de escala</th><th style="text-align:right">Horas de sobreaviso</th><th style="text-align:right">Atendimentos</th><th style="text-align:right">Horas em atendimento</th><th style="text-align:right">Vezes que não atendeu</th></tr></thead><tbody>
+  ${R.map(r=>`<tr><td><div class="who">${av(r.c.name)}<b>${esc(r.c.name)}</b></div></td><td>${esc(PAPEIS[r.c.papel||'tecnico'])}</td><td style="text-align:right">${r.n}</td><td style="text-align:right">${fmtH(r.hEsc)}</td><td style="text-align:right"><b>${fmtH(r.hSa)}</b></td><td style="text-align:right">${r.nAc}</td><td style="text-align:right"><b>${fmtH(r.hAc)}</b></td><td style="text-align:right;${r.noAns?'color:var(--bad);font-weight:650':''}">${r.noAns}</td></tr>`).join('')||`<tr><td colspan="8"><div class="empty">Sem registros em ${mLabel(SA.m)}.</div></td></tr>`}
+  ${R.length?`<tr style="background:#f6f8fb;font-weight:650"><td colspan="2">Total</td><td style="text-align:right">${tot('n')}</td><td style="text-align:right">${fmtH(tot('hEsc'))}</td><td style="text-align:right">${fmtH(tot('hSa'))}</td><td style="text-align:right">${tot('nAc')}</td><td style="text-align:right">${fmtH(tot('hAc'))}</td><td style="text-align:right">${tot('noAns')}</td></tr>`:''}
+  </tbody></table></div>
+  <p class="hint" style="margin-top:10px">Horas de sobreaviso = horas de escala no mês menos as horas em atendimento (do atendimento até o encerramento). Plantões que atravessam a virada do mês contam só a parte dentro do mês. O cálculo de valores a pagar fica com o RH.</p>`;
+}
+window.saCSV=async()=>{
+  const n=h=>String(Math.round(h*100)/100).replace('.',',');const[m0,m1]=monthRange(SA.m);
+  const rows=[['Colaborador','Papel','Plantões','Horas de escala','Horas de sobreaviso','Atendimentos','Horas em atendimento','Vezes que não atendeu']].concat(saRows().map(r=>[r.c.name,PAPEIS[r.c.papel||'tecnico'],r.n,n(r.hEsc),n(r.hSa),r.nAc,n(r.hAc),r.noAns]));
+  const det=[[],['Ocorrências de '+mLabel(SA.m)],['Abertura','Motivo','OS','Técnico de plantão','Atendida por','Minutos até atender','Tentativas','Encerramento','Plano de ação','Prazo do plano']].concat(ocs().filter(o=>pdt(o.inicio)>=m0&&pdt(o.inicio)<m1).reverse().map(o=>[dtl(o.aberturaMs),o.motivo,o.os||'',colabName(o.colabId),o.atendidoPor?colabName(o.atendidoPor):'',o.atendidoEm?Math.round((o.atendidoEm-o.aberturaMs)/60000):'',(o.tentativas||[]).map(t=>`${hms(t.at)} ${PAPEIS[t.papel]} ${colabName(t.pessoaId)}: ${t.res==='atendeu'?'atendeu':t.res==='nao'?'não atendeu':'ligação'}`).join(' | '),o.fim?dtl(o.fim):'',planoSt(o)[0],br(o.planoPrazo)]));
+  const csv='﻿'+rows.concat(det).map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  try{await downloads.save({filename:'sobreaviso-'+SA.m+'.csv',data:csv})}catch(e){toast('Download cancelado')}
+};
+
+/* =========================================================
    USUÁRIOS / APROVAÇÕES (somente administradores)
    ========================================================= */
 const pendCount=()=>Object.values(PROFILES).filter(p=>p.status==='pendente').length;
@@ -844,15 +1339,15 @@ function renderUsers(){
   const list=Object.values(PROFILES).sort((a,b)=>ord[a.status]-ord[b.status]||String(b.created_at||'').localeCompare(String(a.created_at||'')));
   $('content').innerHTML=`${banner()}
   ${pendCount()?`<div class="banner">Há <b>${pendCount()}</b> cadastro(s) aguardando sua aprovação. Até você aprovar, a pessoa não vê nem altera nada.</div>`:''}
-  <div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Cadastro em</th><th>Situação</th><th>Perfil</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+  <div class="box" style="overflow:auto"><table class="tbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Cadastro em</th><th>Situação</th><th>Perfil</th><th>Acessos</th><th style="text-align:right">Ações</th></tr></thead><tbody>
   ${list.map(p=>{const[sl,sc]=STS[p.status]||[p.status,'#64748b'];const me=p.id===ME;
-    return `<tr><td><div class="who">${av(p.name||p.email)}<b>${esc(p.name||'—')}</b>${me?' <span class="meta">(você)</span>':''}</div></td><td>${esc(p.email||'')}</td><td class="meta">${p.created_at?dt(Date.parse(p.created_at)):''}</td><td>${pill(sl,sc)}</td><td>${p.is_admin?pill('Administrador','#7c3aed'):'<span class="meta">Usuário</span>'}</td>
+    return `<tr><td><div class="who">${av(p.name||p.email)}<b>${esc(p.name||'—')}</b>${me?' <span class="meta">(você)</span>':''}</div></td><td>${esc(p.email||'')}</td><td class="meta">${p.created_at?dt(Date.parse(p.created_at)):''}</td><td>${pill(sl,sc)}</td><td>${p.is_admin?pill('Administrador','#7c3aed'):'<span class="meta">Usuário</span>'}</td><td style="max-width:320px">${p.status==='aprovado'?permSummary(p):'<span class="meta">—</span>'}</td>
     <td style="text-align:right;white-space:nowrap">${me?'<span class="meta">—</span>':`
       ${p.status!=='aprovado'?`<button class="btn sm pri" onclick="setStatus('${esc(p.id)}','aprovado')">✓ Aprovar</button>`:''}
       ${p.status==='pendente'?`<button class="btn sm danger" onclick="setStatus('${esc(p.id)}','recusado')">✕ Recusar</button>`:''}
-      ${p.status==='aprovado'?`<button class="btn sm" onclick="setAdmin('${esc(p.id)}',${!p.is_admin})">${p.is_admin?'Remover admin':'Tornar admin'}</button> <button class="btn sm danger" onclick="setStatus('${esc(p.id)}','recusado')">Bloquear</button>`:''}`}</td></tr>`}).join('')||'<tr><td colspan="6"><div class="empty">Nenhum usuário.</div></td></tr>'}
+      ${p.status==='aprovado'&&!p.is_admin?`<button class="btn sm pri" onclick="permsModal('${esc(p.id)}')">Acessos</button> `:''}${p.status==='aprovado'?`<button class="btn sm" onclick="setAdmin('${esc(p.id)}',${!p.is_admin})">${p.is_admin?'Remover admin':'Tornar admin'}</button> <button class="btn sm danger" onclick="setStatus('${esc(p.id)}','recusado')">Bloquear</button>`:''}`}</td></tr>`}).join('')||'<tr><td colspan="7"><div class="empty">Nenhum usuário.</div></td></tr>'}
   </tbody></table></div>
-  <p class="hint" style="margin-top:10px">Quem se cadastra fica aguardando aprovação. Usuários bloqueados ou recusados perdem o acesso imediatamente. As aprovações ficam registradas nos logs.</p>`;
+  <p class="hint" style="margin-top:10px">Quem se cadastra fica aguardando aprovação. Ao aprovar, escolha os acessos de cada pessoa: quem tiver só o Sobreaviso não vê mais nada do sistema. Usuários bloqueados ou recusados perdem o acesso imediatamente. As aprovações ficam registradas nos logs.</p>`;
 }
 window.setStatus=(id,s)=>{
   const p=PROFILES[id];if(!p)return;
@@ -860,7 +1355,8 @@ window.setStatus=(id,s)=>{
     const{error}=await sb.rpc('set_user_status',{p_id:id,p_status:s});
     if(error)return toast('Erro: '+error.message);
     log({action:'update',kind:'user',obj:p,field:'status',label:'Situação do cadastro',from:(STS[p.status]||[p.status])[0],to:(STS[s]||[s])[0]});
-    PROFILES[id]={...p,status:s};toast(s==='aprovado'?'Cadastro aprovado':'Acesso bloqueado');schedule();
+    PROFILES[id]={...p,status:s};toast(s==='aprovado'?'Cadastro aprovado. Agora escolha o que a pessoa pode acessar.':'Acesso bloqueado');schedule();
+    if(s==='aprovado')setTimeout(()=>permsModal(id),50);
   };
   if(s==='aprovado')go2();else ask(`${s==='recusado'&&p.status==='aprovado'?'Bloquear':'Recusar'} o acesso de <b>${esc(p.name||p.email)}</b>?`,'Confirmar',go2);
 };
@@ -885,9 +1381,11 @@ function modal(title,body,foot){
 let askCb=null;
 function ask(html,ok,cb){askCb=cb;modal('Confirmar',`<div>${html}</div>`,`<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)" onclick="closeModal();askCb&&askCb()">${esc(ok)}</button>`)}
 window.cardModal=(id,unitId,status)=>{
-  const us=units();if(!us.length)return toast('Crie uma unidade primeiro');
-  const c=id?ST.card[id]:{title:'',desc:'',resp:'',priority:'media',status:status||'todo',due:'',tags:[],unitId:unitId||us[0].id};
+  const cRO=id&&ST.card[id]&&!can(ST.card[id].unitId,'edit');
+  const us=units().filter(u=>can(u.id,'edit')||(id&&ST.card[id]&&ST.card[id].unitId===u.id));if(!us.length)return toast('Você não tem acesso de edição em nenhuma unidade');
+  const c=id?ST.card[id]:{title:'',desc:'',resp:'',priority:'media',status:status||'todo',due:'',tags:[],unitId:(unitId&&can(unitId,'edit'))?unitId:us[0].id};
   if(!c)return;
+  setTimeout(()=>{if(cRO){$('modal').querySelectorAll('.md input,.md select,.md textarea').forEach(e=>e.disabled=true);$('modal').querySelectorAll('.md-f .btn').forEach(b=>{if(!/Cancelar|Abrir projeto/.test(b.textContent))b.style.display='none'})}},0);
   const hist=id?allLogs().filter(l=>l.entityId===id).slice(0,12):[];
   modal(id?'Editar demanda':'Nova demanda',`
     <div class="fg"><label>Título *</label><input class="field" id="f_title" value="${esc(c.title)}"></div>
@@ -993,7 +1491,7 @@ function doImport(d){
    ========================================================= */
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 const DEMO_KEY='centralGestao.demo.v2';
-function saveDemo(){try{localStorage.setItem(DEMO_KEY,JSON.stringify({ST:{unit:ST.unit,card:ST.card,project:ST.project,task:ST.task},LOGMAP}))}catch(e){}}
+function saveDemo(){try{localStorage.setItem(DEMO_KEY,JSON.stringify({ST:{unit:ST.unit,card:ST.card,project:ST.project,task:ST.task,colab:ST.colab,shift:ST.shift,call:ST.call},LOGMAP}))}catch(e){}}
 function startDemo(){
   demo=true;ME='demo';names.demo='Você';
   try{const r=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(r){Object.assign(ST,r.ST);Object.assign(LOGMAP,r.LOGMAP||{})}}catch(e){}
@@ -1011,9 +1509,9 @@ async function loadAll(){
     const{data,error}=await sb.from('items').select('kind,id,data').range(from,from+999);
     if(error)throw error;items.push(...data);if(data.length<1000)break;
   }
-  ['unit','card','project','task'].forEach(k=>ST[k]={});
+  ['unit','card','project','task','colab','shift','call'].forEach(k=>ST[k]={});
   items.forEach(r=>{if(ST[r.kind])ST[r.kind][r.id]={...r.data,id:r.id}});
-  const pr=await sb.from('profiles').select('id,name,email,status,is_admin,created_at');
+  const pr=await sb.from('profiles').select('id,name,email,status,is_admin,perms,created_at');
   if(!pr.error)pr.data.forEach(p=>{PROFILES[p.id]=p;names[p.id]=p.name||p.email||''});
   const lg=await sb.from('logs').select('id,by,data,created_at').order('created_at',{ascending:false}).limit(3000);
   if(!lg.error)lg.data.forEach(r=>{LOGMAP[r.id]=rowToLog(r)});
@@ -1029,7 +1527,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{
       if(p.new&&p.new.id){
         const old=PROFILES[p.new.id];PROFILES[p.new.id]={...(old||{}),...p.new};names[p.new.id]=p.new.name||p.new.email||'';
-        if(p.new.id===ME&&(p.new.status!=='aprovado'||!!p.new.is_admin!==isAdmin))location.reload();
+        if(p.new.id===ME&&(p.new.status!=='aprovado'||!!p.new.is_admin!==isAdmin||JSON.stringify(p.new.perms||{})!==JSON.stringify(MYPERMS)))location.reload();
         if(isAdmin&&!old&&p.new.status==='pendente')toast('Novo cadastro aguardando aprovação: '+(p.new.name||p.new.email));
         schedule();
       }})
@@ -1038,9 +1536,9 @@ function subscribe(){
 async function enter(s){
   session=s;ME=s.user.id;
   names[ME]=(s.user.user_metadata&&s.user.user_metadata.name)||s.user.email;
-  const{data:me,error:pe}=await sb.from('profiles').select('id,name,email,status,is_admin').eq('id',ME).maybeSingle();
+  const{data:me,error:pe}=await sb.from('profiles').select('id,name,email,status,is_admin,perms').eq('id',ME).maybeSingle();
   if(pe||!me||me.status!=='aprovado')return pendingView(me,pe);
-  isAdmin=!!me.is_admin;names[ME]=me.name||names[ME];
+  isAdmin=!!me.is_admin;MYPERMS=me.perms||{};names[ME]=me.name||names[ME];
   $('login').hidden=true;loaded=false;render();
   try{await loadAll();loaded=true;subscribe();render()}
   catch(e){console.error(e);loaded=true;failed=true;render();toast('Erro ao carregar: '+(e.message||e))}
