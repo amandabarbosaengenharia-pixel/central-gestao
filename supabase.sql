@@ -273,3 +273,9 @@ create policy "itens: edição por acesso" on public.items for update to authent
   with check (case when kind = 'unit' then public.is_admin()
                    else public.can_access(public.item_module(kind, id, data), 'edit')
                         or (kind = 'call' and public.can_access('sobreaviso', 'portaria')) end);
+
+-- =========================================================
+-- 13) Excluir uma conta de login não apaga logs nem o nome nos logs
+-- =========================================================
+alter table public.logs drop constraint if exists logs_by_fkey;
+alter table public.profiles drop constraint if exists profiles_id_fkey;
